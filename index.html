@@ -405,6 +405,8 @@ body.net .tabs.nav [data-tab=match] { display: none; }
 .dcard:is(:is(:focus-visible, .foco), .foco)::after { opacity: 1; } .dcard:is(:is(:focus-visible, .foco), .foco):not(.on) { background: #3d5f58; } .dcard:is(:is(:focus-visible, .foco), .foco) .shot canvas { transform: scale(1.1); } .dcard:is(:is(:focus-visible, .foco), .foco):not(.on) small { color: var(--ink); }
 .mando .designs:has(.foco) .dcard:not(.foco) { opacity: .62; }
 .big:is(:is(:focus-visible, .foco), .foco) { background: #fff; color: var(--pollen-ink); }
+#sinGpu { display: none; margin: 18px 0 0; padding: 10px 12px; font-size: 13.5px; line-height: 1.45; color: var(--ink); background: rgba(0,0,0,.55); } body.sintarjeta #overlay[data-v=home] #sinGpu { display: block; }
+body.gmin *, body.gmin *::before, body.gmin *::after { backdrop-filter: none !important; }
 </style>
 <!-- Cancha y colisiones convertidas del CAD oficial (STEP). Debe estar junto a este archivo. -->
 <script src="field-data.js"></script>
@@ -412,6 +414,7 @@ body.net .tabs.nav [data-tab=match] { display: none; }
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "rapier-simd": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-simd-compat@0.21.0/dist/rapier.mjs",
   "rapier": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs" } }
 </script>
 </head>
@@ -482,6 +485,7 @@ body.net .tabs.nav [data-tab=match] { display: none; }
       <button data-tab="controls">Controles</button>
       <button data-tab="screen">Pantalla y sonido</button>
     </nav>
+    <p id="sinGpu">Este navegador no está usando la tarjeta gráfica, por eso va lento. En Chrome o Edge: Configuración, Sistema, activa la aceleración gráfica y reinicia el navegador.</p>
     <p id="pista"></p>
   </div>
   <div class="ficha">
@@ -634,7 +638,7 @@ body.net .tabs.nav [data-tab=match] { display: none; }
         <section class="page" data-page="screen">
           <div class="group">
             <h3>Gráficos</h3>
-            <div class="field"><label for="gfx">Calidad</label><select id="gfx"><option value="low">Baja: teléfonos y laptops lentas</option><option value="med">Media</option><option value="high">Alta</option></select></div>
+            <div class="field"><label for="gfx">Calidad</label><select id="gfx"><option value="min">Mínima: equipos sin tarjeta gráfica</option><option value="low">Baja: teléfonos y laptops lentas</option><option value="med">Media</option><option value="high">Alta</option></select></div>
             <p class="note">Si el juego va lento, usa calidad baja: apaga sombras y baja la resolución.</p>
           </div>
           <div class="group">
@@ -657,7 +661,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import RAPIER from 'rapier';
+const SIMD = (() => { try { return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])); } catch { return false; } })();
+const RAPIER = (SIMD && await import('rapier-simd').catch(() => null) || await import('rapier')).default;
 
 // =====================================================================
 // Unidades: la lógica y el dibujo usan pulgadas con las coordenadas del
@@ -1247,7 +1252,10 @@ for (const k in SFX) { const f = SFX[k]; SFX[k] = (...a) => { if (netSfx(k, a)) 
 // Escena
 // =====================================================================
 const canvas = document.getElementById('game');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouch, powerPreference: 'high-performance' });
+const sinSuavizar = isTouch || cfg.gfx === 'min' || (() => {    // sin tarjeta gráfica, suavizar bordes cuesta demasiado y solo se puede decidir aquí
+  try { const gl = document.createElement('canvas').getContext('webgl'), x = gl.getExtension('WEBGL_debug_renderer_info'), n = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); gl.getExtension('WEBGL_lose_context')?.loseContext(); return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(n); } catch { return false; }
+})();
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !sinSuavizar, powerPreference: 'high-performance' });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
@@ -1274,12 +1282,14 @@ const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE
 groundMesh.rotation.x = -Math.PI / 2; groundMesh.position.y = -0.65; groundMesh.receiveShadow = true;
 scene.add(groundMesh);
 let fieldScene = null;
+const ligero = { geo: new WeakMap(), mat: new WeakMap(), res: 0.5, filtro: new Map() };   // ver Calidad Mínima
 function applyGfx() {
   const g = cfg.gfx;
-  renderer.setPixelRatio(g === 'low' ? Math.min(1, devicePixelRatio) * 0.75 : g === 'med' ? Math.min(1.5, devicePixelRatio) : Math.min(2, devicePixelRatio));
+  if (g !== 'min') ligeroSale(); else if (fieldScene) traeSimplifica(); document.body.classList.toggle('gmin', g === 'min');
+  renderer.setPixelRatio(g === 'min' ? Math.min(1, devicePixelRatio) * ligero.res : g === 'low' ? Math.min(1, devicePixelRatio) * 0.75 : g === 'med' ? Math.min(1.5, devicePixelRatio) : Math.min(2, devicePixelRatio));
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.shadowMap.enabled = g !== 'low';
-  sun.castShadow = g !== 'low';
+  renderer.shadowMap.enabled = g !== 'low' && g !== 'min';
+  sun.castShadow = g !== 'low' && g !== 'min';
   sun.shadow.mapSize.set(g === 'high' ? 2048 : 1024, g === 'high' ? 2048 : 1024);
   if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
   for (const m of crowd) { m.count = Math.round(m.userData.max * (g === 'high' ? 1 : g === 'med' ? 0.7 : 0)); m.visible = m.count > 0; }
@@ -1510,7 +1520,7 @@ function creased(geo, deg = 32) {
 }
 const TILE = 23.5;                                             // losetas de espuma: 6 x 6
 function floorTex() {
-  const N = cfg.gfx === 'low' ? 1024 : 2048, S = 144, k = N / S;
+  const N = /low|min/.test(cfg.gfx) ? 1024 : 2048, S = 144, k = N / S;
   return canvasTex(N, N, g => {
     const X = v => (v + S / 2) * k;
     g.fillStyle = '#74797f'; g.fillRect(0, 0, N, N);
@@ -1534,7 +1544,7 @@ function floorTex() {
 }
 function dressField(root) {
   root.updateMatrixWorld(true);
-  const smooth = cfg.gfx !== 'low', seen = new Map();
+  const smooth = !/low|min/.test(cfg.gfx), seen = new Map();
   const look = {                                               // por color del CAD
     '0.791,0.791,0.791': { color: 0xcfd3d8, metalness: 0.85, roughness: 0.34 },        // aluminio
     '0.451,0.451,0.451': { color: 0x9aa0a8, metalness: 0.85, roughness: 0.4 },
@@ -1575,17 +1585,92 @@ function blobFor(size) { const b = new THREE.Mesh(blobGeo, blobMat); b.scale.set
 
 applyGfx();
 
-// Calidad según el equipo, mientras nadie la elija a mano: los muy modestos empiezan en Baja y, si el juego va lento, baja un nivel
-if (!cfg.gfxMio) {
-  let gpu = ''; try { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); gpu = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch {}
-  if (/swiftshader|llvmpipe|software|basic render/i.test(gpu) || navigator.hardwareConcurrency <= 2 || navigator.deviceMemory <= 2) { cfg.gfx = 'low'; applyGfx(); }
+// =====================================================================
+// Calidad Mínima: para equipos sin tarjeta gráfica, donde el procesador dibuja cada triángulo.
+// Solo al dibujar, cada pieza se cambia por una versión con menos triángulos y un material sencillo, y al terminar se devuelve la suya.
+// =====================================================================
+let simplifica = null;                                       // se descarga solo si hace falta
+const traeSimplifica = () => simplifica ? Promise.resolve() : Promise.race([import('https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_simplifier.module.js').then(async ({ MeshoptSimplifier: M }) => { await M.ready; M.useExperimentalFeatures = true; simplifica = M; ligero.geo = new WeakMap(); }), new Promise(r => setTimeout(r, 8000))]).catch(e => console.warn('Sin simplificador', e));
+function geoLigera(g, escala, dentroDe) {                    // misma forma con menos triángulos, caras planas y los colores de la pieza
+  const p = g.attributes.position, ix = g.index, n = ix ? ix.count : p.count, col = g.attributes.color, uv = g.attributes.uv;
+  if (g.morphAttributes.position || (!simplifica && g.attributes.normal)) return g;
+  const de = new Map(), orig = [], X = [], I = new Uint32Array(n), e = 1e3 * escala;
+  for (let k = 0; k < n; k++) {                              // une los vértices repetidos: sin eso el simplificador cree que cada cara está suelta
+    const i = ix ? ix.getX(k) : k, x = p.getX(i), y = p.getY(i), z = p.getZ(i), q = Math.round(x * e) + ',' + Math.round(y * e) + ',' + Math.round(z * e) + (col ? ',' + col.getX(i).toFixed(2) + col.getY(i).toFixed(2) + col.getZ(i).toFixed(2) : '');
+    let j = de.get(q); if (j === undefined) { de.set(q, j = orig.length); orig.push(i); X.push(x * escala, y * escala, z * escala); } I[k] = j;
+  }
+  let R = I;
+  if (simplifica && n > 300) { try { R = simplifica.simplify(I, new Float32Array(X), 3, Math.floor(n * 0.04 / 3) * 3, dentroDe, ['ErrorAbsolute', 'Prune'])[0]; } catch { R = I; } }
+  const P = [], N = [], C = [], U = [];
+  for (let k = 0; k < R.length; k += 3) {
+    const t = [orig[R[k]], orig[R[k + 1]], orig[R[k + 2]]], q = t.map(i => [p.getX(i), p.getY(i), p.getZ(i)]), u = q[1].map((v, h) => v - q[0][h]), w = q[2].map((v, h) => v - q[0][h]);
+    const nx = u[1] * w[2] - u[2] * w[1], ny = u[2] * w[0] - u[0] * w[2], nz = u[0] * w[1] - u[1] * w[0], l = Math.hypot(nx, ny, nz); if (!(l > 0)) continue;
+    t.forEach((i, h) => { P.push(...q[h]); N.push(nx / l, ny / l, nz / l); if (col) C.push(col.getX(i), col.getY(i), col.getZ(i)); if (uv) U.push(uv.getX(i), uv.getY(i)); });
+  }
+  const o = new THREE.BufferGeometry(); if (!P.length) { P.push(0, 0, 0, 0, 0, 0, 0, 0, 0); N.push(0, 1, 0, 0, 1, 0, 0, 1, 0); if (col) C.push(0, 0, 0, 0, 0, 0, 0, 0, 0); if (uv) U.push(0, 0, 0, 0, 0, 0); }
+  const pon = (k, a, d) => o.setAttribute(k, new THREE.Float32BufferAttribute(a, d)); pon('position', P, 3); pon('normal', N, 3); if (col) pon('color', C, 3); if (uv) pon('uv', U, 2);
+  if (!g.boundingSphere) g.computeBoundingSphere(); o.boundingSphere = g.boundingSphere; g.addEventListener('dispose', () => o.dispose());
+  return o;
 }
-const ritmo = { t: 0, n: 0 };
-function cuidaRitmo(dt, jugando) {
-  if (cfg.gfxMio || cfg.gfx === 'low' || !jugando || document.hidden) { ritmo.t = ritmo.n = 0; return; }
-  ritmo.t += dt; ritmo.n++; if (ritmo.t < 4) return;
-  const fps = ritmo.n / ritmo.t; ritmo.t = ritmo.n = 0; if (fps > 32) return;
-  cfg.gfx = cfg.gfx === 'high' ? 'med' : 'low'; $('gfx').value = cfg.gfx; saveCfg(); applyGfx(); toast(`Calidad ${cfg.gfx === 'low' ? 'baja' : 'media'}, para que vaya más fluido`);
+function pisoLigero(o) {                                     // el piso es una sola superficie plana con su textura
+  const b = new THREE.Box3().setFromBufferAttribute(o.geometry.attributes.position).applyMatrix4(o.matrixWorld), y = b.max.y, g = new THREE.BufferGeometry(), x0 = b.min.x, x1 = b.max.x, z0 = b.min.z, z1 = b.max.z;
+  const P = [x0, y, z0, x0, y, z1, x1, y, z1, x1, y, z0], U = []; for (let i = 0; i < 12; i += 3) U.push(P[i] / 144 + 0.5, 0.5 - P[i + 2] / 144);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
+  return g.applyMatrix4(o.matrixWorld.clone().invert());
+}
+function matLigero(m) {
+  if (!m.isMeshStandardMaterial) return m;
+  let l = ligero.mat.get(m);
+  if (!l) {
+    l = new THREE.MeshLambertMaterial({ side: m.side, transparent: m.transparent, depthWrite: m.depthWrite, vertexColors: m.vertexColors, alphaTest: m.alphaTest, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits });
+    ligero.mat.set(m, l); m.addEventListener('dispose', () => l.dispose());
+  }
+  if (l.map !== m.map) { l.map = m.map; l.needsUpdate = true; }
+  if (m.map && m.map.anisotropy > 1) { ligero.filtro.set(m.map, m.map.anisotropy); m.map.anisotropy = 1; m.map.needsUpdate = true; }
+  l.color.copy(m.color); l.opacity = m.transparent ? m.opacity * 0.5 : m.opacity; l.emissive.copy(m.emissive).multiplyScalar(m.emissiveIntensity); l.visible = m.visible;
+  return l;
+}
+{
+  const cielo = new THREE.AmbientLight(0xffffff, 1.5), render = renderer.render.bind(renderer), E = [], esfera = new Map(), v = new THREE.Vector3(); let dentro = false;
+  renderer.render = (esc, cam) => {
+    if (cfg.gfx !== 'min' || dentro || !esc.isScene) { render(esc, cam); return; }
+    dentro = true; E.length = 0; const aire = esc.fog, amb = esc.environment;
+    esc.traverseVisible(o => {
+      if (!o.isMesh || !o.material || Array.isArray(o.material)) return;
+      const g = o.geometry, m = o.material; let G = g;
+      if (m.isMeshStandardMaterial) {
+        if (g.type === 'SphereGeometry' && g.parameters.phiLength > 6.2 && g.parameters.thetaLength > 3.1) { const r = g.parameters.radius; G = esfera.get(r); if (!G) esfera.set(r, G = new THREE.SphereGeometry(r, 10, 7)); }
+        else if (!o.isSkinnedMesh && g.attributes.position.count > 3 && !g.type.includes('Plane')) { G = ligero.geo.get(g); if (!G) ligero.geo.set(g, G = o.name.startsWith('static_0216') && m.map ? pisoLigero(o) : geoLigera(g, v.setFromMatrixScale(o.matrixWorld).x || 1, 0.22)); }
+      }
+      const M = matLigero(m); if (M !== m || G !== g) { E.push(o, g, m); o.geometry = G; o.material = M; }
+    });
+    esc.add(cielo); esc.environment = null;
+    try { render(esc, cam); } finally { for (let i = 0; i < E.length; i += 3) { E[i].geometry = E[i + 1]; E[i].material = E[i + 2]; } esc.remove(cielo); esc.environment = amb; dentro = false; }
+  };
+}
+function ligeroSale() { for (const [t, a] of ligero.filtro) { t.anisotropy = a; t.needsUpdate = true; } ligero.filtro.clear(); }
+
+// Calidad según el equipo. Los muy modestos empiezan abajo; si el juego va lento, baja sola. Lo que elige la persona se respeta, menos cuando no se puede jugar (una sola vez)
+const ritmo = { f: [], t: 0, salta: 3 };
+const sinTarjeta = (() => { try { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER))); } catch { return false; } })();
+function ponCalidad(q) { cfg.gfx = q; if (q === 'min') cfg.gfxMin = true; ritmo.f.length = 0; ritmo.salta = 3; $('gfx').value = q; saveCfg(); applyGfx(); }
+if (sinTarjeta && !cfg.gfxMin) { cfg.gfx = 'min'; cfg.gfxMin = true; saveCfg(); applyGfx(); }
+else if (!cfg.gfxMio && cfg.gfx !== 'min' && (navigator.hardwareConcurrency <= 2 || navigator.deviceMemory <= 2)) { cfg.gfx = 'low'; applyGfx(); }
+if (cfg.gfx === 'min') await traeSimplifica();
+if (sinTarjeta) document.body.classList.add('sintarjeta');
+function cuidaRitmo(jugando) {
+  const now = performance.now(), d = now - ritmo.t; ritmo.t = now;
+  if (document.hidden || d > 8000) { ritmo.f.length = 0; ritmo.salta = 3; return; }
+  if (ritmo.salta > 0) { ritmo.salta--; return; }             // los primeros cuadros preparan materiales
+  ritmo.f.push(d); let s = 0; for (const x of ritmo.f) s += x; if (s < 3500 || ritmo.f.length < 4) return;
+  const ms = ritmo.f.sort((a, b) => a - b)[ritmo.f.length >> 1]; ritmo.f.length = 0;    // el cuadro típico: un tirón suelto no cuenta
+  if (cfg.gfx === 'min') {                                     // aquí se ajusta la resolución
+    const r = clamp(ms > 60 ? ligero.res - 0.08 : ms < 30 ? ligero.res + 0.06 : ligero.res, 0.34, 0.75); if (Math.abs(r - ligero.res) > 0.01) { ligero.res = r; renderer.setPixelRatio(Math.min(1, devicePixelRatio) * r); ritmo.salta = 2; }
+    return;
+  }
+  if (ms > 75 && !cfg.gfxMin) { ponCalidad('min'); toast('Calidad mínima, para que vaya más fluido'); return; }
+  if (cfg.gfxMio || cfg.gfx === 'low' || !jugando || ms < 31) return;
+  ponCalidad(cfg.gfx === 'high' ? 'med' : 'low'); toast(`Calidad ${cfg.gfx === 'low' ? 'baja' : 'media'}, para que vaya más fluido`);
 }
 
 const VIEWS = {
@@ -2327,7 +2412,7 @@ const BASE_VIVA = {
 function matVivo(f, ao) {
   const m = BASE_VIVA[f](), [v1, v2] = VETA[f];
   m.onBeforeCompile = s => {
-    if (cfg.gfx === 'low') return;
+    if (/low|min/.test(cfg.gfx)) return;
     if (ao) Object.assign(s.uniforms, { tAO: { value: ao.tex }, aoO: { value: ao.o }, aoS: { value: ao.s } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj; varying vec3 vNob; varying vec3 vArr;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position; vNob = normal; vArr = normalize( normalMatrix * vec3( 0.0, 1.0, 0.0 ) );');
@@ -2341,7 +2426,7 @@ function matVivo(f, ao) {
         clearcoatSpecularIndirect *= smoothstep( 0.1, 0.9, oc );
       #endif`);
   };
-  m.customProgramCacheKey = () => `vivo${f}${ao ? 1 : 0}${cfg.gfx === 'low' ? 0 : 1}`;
+  m.customProgramCacheKey = () => `vivo${f}${ao ? 1 : 0}${/low|min/.test(cfg.gfx) ? 0 : 1}`;
   return m;
 }
 // Cuánta luz ambiente llega a cada rincón: el robot se pasa a cubitos y desde cada uno se mira en 26 direcciones. Se calcula una vez por modelo
@@ -2626,12 +2711,11 @@ function computeFlow(out, goalK, pass) {
   const qu = [goalK];
   for (let h = 0; h < qu.length; h++) {
     const k = qu[h], i = k % GN, j = (k - i) / GN;
-    for (const [di, dj, c] of NB) {
-      const ni = i + di, nj = j + dj; if (ni < 0 || nj < 0 || ni >= GN || nj >= GN) continue;
+    for (let b = 0; b < NB.length; b++) {
+      const v = NB[b], c = v[2], ni = i + v[0], nj = j + v[1]; if (ni < 0 || nj < 0 || ni >= GN || nj >= GN) continue;
       const nk = ni + nj * GN;
-      if (!pass(nk)) continue;
       const nd = out[k] + c;
-      if (nd < out[nk] - 1e-6) { out[nk] = nd; qu.push(nk); }
+      if (nd < out[nk] - 1e-6 && pass(nk)) { out[nk] = nd; qu.push(nk); }
     }
   }
 }
@@ -2655,7 +2739,7 @@ let els = [];
 function makeEl(type, x, y, z, physics = true) {
   const mesh = new THREE.Mesh(sphere, MATS[type]);
   mesh.scale.setScalar(R[type]);
-  mesh.castShadow = cfg.gfx !== 'low';
+  mesh.castShadow = !/low|min/.test(cfg.gfx);
   mesh.position.set(x, y, z);
   scene.add(mesh);
   const e = { type, r: R[type], mesh, body: null, state: 'tray', fromHive: false };
@@ -4721,13 +4805,13 @@ function frame(t, hidden = false) {
     if (RUNNING.includes(st.phase) && !paused) {
       acc += dt;
       let n = 0;
-      const maxN = cfg.gfx === 'low' ? 6 : 8;
-      while (acc >= DT && n < maxN && RUNNING.includes(st.phase)) { if (net.guest) guestStep(inp); else physicsStep(inp); acc -= DT; n++; }
+      const lento = cfg.gfx === 'min', maxN = lento ? 13 : /low/.test(cfg.gfx) ? 6 : 8, t0 = lento ? performance.now() : 0;
+      while (acc >= DT && n < maxN && RUNNING.includes(st.phase)) { if (net.guest) guestStep(inp); else physicsStep(inp); acc -= DT; n++; if (lento && performance.now() - t0 > 60) { acc = 0; break; } }
       if (n === maxN) acc = 0;
       if (st.msgT > 0) st.msgT -= dt;
     }
     if (hidden) return;
-    cuidaRitmo(dt, RUNNING.includes(st.phase) && !paused);
+    cuidaRitmo(RUNNING.includes(st.phase) && !paused);
     syncVisuals(dt);
     updateHud(dt);
   } else if (!hidden) controls.update();
