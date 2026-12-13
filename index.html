@@ -414,7 +414,7 @@ body.net .tabs.nav [data-tab=match] { display: none; }
    ===================================================================== */
 :root { --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --st: env(safe-area-inset-top, 0px); }
 #gira, #topbtns #camBtn, #topbtns #pantBtn, .zona, #notaPhone { display: none; }
-body.tel { position: fixed; inset: 0; overscroll-behavior: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+html.suelta { height: 100vh; } body.tel { position: fixed; inset: 0; overscroll-behavior: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
 .tel *, .tel *::before, .tel *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 .tel :is(input[type=text], input[type=number], select, textarea) { font-size: 16px !important; }             /* con menos, el iPhone acerca la página al escribir */
 .tel :is(#panelX, .seg button, .tabs button, .bind) { min-height: 44px; }
@@ -979,6 +979,10 @@ catch { cfg = { ...defaults, robot: { ...PRESETS.comp } }; }
 const saveCfg = () => store.setItem('biobuzz.cfg2', JSON.stringify(cfg));
 let autoRec = null;
 try { autoRec = JSON.parse(store.getItem('biobuzz.auto') || 'null'); } catch { autoRec = null; }
+const pantalla = { w: 0, h: 0 };
+function midePantalla() { const b = document.body, t = b.classList.contains('tel'); pantalla.w = t && b.clientWidth || window.innerWidth; pantalla.h = t && b.clientHeight || window.innerHeight; }
+const pant = () => { if (!pantalla.w) midePantalla(); return pantalla; };
+window.addEventListener('resize', midePantalla);              // va antes que los demás avisos de tamaño
 const tel = matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0, android = /Android/i.test(navigator.userAgent), nitidez = { r: 1.3, techo: 9, fijo: false, antes: 0, de: 1 };   // tel: se maneja con los dedos
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 if (!store.getItem('biobuzz.cfg2') && isTouch) cfg.gfx = 'low';
@@ -1412,7 +1416,7 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
 renderer.toneMapping = THREE.CustomToneMapping; renderer.toneMappingExposure = 1.0;
 scene.background = new THREE.Color(0x07090d);
 scene.fog = new THREE.Fog(0x07090d, 380, 980);
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 2000);
+const camera = new THREE.PerspectiveCamera(45, pant().w / pant().h, 0.5, 2000);
 const controls = new OrbitControls(camera, canvas);
 controls.maxPolarAngle = Math.PI * 0.495;
 controls.enableDamping = true; controls.maxDistance = 231; controls.minDistance = 25;
@@ -1433,7 +1437,7 @@ function applyGfx() {
   if (g !== 'min') ligeroSale(); else if (fieldScene) traeSimplifica(); document.body.classList.toggle('gmin', g === 'min'); document.body.classList.toggle('gultra', g === 'ultra');
   if (g !== 'ultra') try { ultra.soltar(); haces.visible = false; } catch {}                // todavía no existe la primera vez
   renderer.setPixelRatio(g === 'ultra' ? Math.min(2, Math.max(1, devicePixelRatio) * 1.25) : g === 'min' ? Math.min(1, devicePixelRatio) * ligero.res : tel && /low|med/.test(g) ? Math.min(nitidez.r, devicePixelRatio) : g === 'low' ? Math.min(1, devicePixelRatio) * 0.75 : g === 'med' ? Math.min(1.5, devicePixelRatio) : Math.min(2, devicePixelRatio));
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(pant().w, pant().h);
   renderer.shadowMap.enabled = g !== 'low' && g !== 'min';
   sun.castShadow = g !== 'low' && g !== 'min';
   sun.shadow.mapSize.set(g === 'high' ? 2048 : 1024, g === 'high' ? 2048 : 1024);
@@ -2012,7 +2016,7 @@ const CAM_FOV = { follow: 62, onboard: 68 };                  // las que van con
 let camLista = false;                                         // false: el marcador aún no estaba en pantalla; se repite al aparecer
 function encuadra(v) {
   const E = ENCUADRE[v]; if (!E) return;
-  const H = window.innerHeight, W = window.innerWidth, m = document.getElementById('marcador')?.getBoundingClientRect(), hay = m && m.height > 0; camLista = !!hay;
+  const H = pant().h, W = pant().w, m = document.getElementById('marcador')?.getBoundingClientRect(), hay = m && m.height > 0; camLista = !!hay;
   const arriba = hay ? Math.max(m.bottom, document.getElementById('freeBar').getBoundingClientRect().bottom) + 10 : H * 0.17, abajo = H - 12;
   const t = Math.tan(camera.fov * Math.PI / 360), yT = 1 - 2 * Math.min(arriba, H * 0.45) / H, yB = 1 - 2 * abajo / H, asp = W / H;
   controls.maxDistance = v === 'top' ? 330 : 231;
@@ -4082,7 +4086,7 @@ function setupStick(el, onMove, zona) {
     onMove(dx / R0, -dy / R0);
   };
   const A = tel ? zona : el, lugar = e => {
-    if (!tel) return; el.style.translate = ''; const r = el.getBoundingClientRect(), m = r.width / 2 + 6, x = clamp(e.clientX, m, innerWidth - m), y = clamp(e.clientY, m, innerHeight - m);
+    if (!tel) return; el.style.translate = ''; const r = el.getBoundingClientRect(), m = r.width / 2 + 6, x = clamp(e.clientX, m, pant().w - m), y = clamp(e.clientY, m, pant().h - m);
     el.style.translate = `${x - r.left - r.width / 2}px ${y - r.top - r.height / 2}px`; el.classList.add('vivo');
   };
   A.addEventListener('pointerdown', e => { if (id !== null) return; e.preventDefault(); id = e.pointerId; try { A.setPointerCapture(id); } catch {} lugar(e); upd(e.clientX, e.clientY); audio(); });
@@ -4113,7 +4117,7 @@ canvas.addEventListener('pointerup', e => {
   const moved = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y), dtp = performance.now() - tapStart.t;
   tapStart = null;
   if (moved > 12 || dtp > 400) return;
-  raycaster.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
+  raycaster.setFromCamera(new THREE.Vector2(e.clientX / pant().w * 2 - 1, -(e.clientY / pant().h) * 2 + 1), camera);
   const hit = new THREE.Vector3();
   if (raycaster.ray.intersectPlane(floorPlane, hit) && Math.abs(hit.x) < WALL && Math.abs(hit.z) < WALL) {
     st.tapGoal = { x: hit.x, z: hit.z }; me.ai.think = 0; tapMarker.position.set(hit.x, 0.3, hit.z); tapMarker.visible = true;
@@ -5234,7 +5238,7 @@ function chaseCam(cam, r, dt) {
 }
 function draw() {
   menuPad(); if (heroeDraw()) return;
-  const W = window.innerWidth, H = window.innerHeight, split = splitOn(), wide = W >= H;
+  const W = pant().w, H = pant().h, split = splitOn(), wide = W >= H;
   document.body.classList.toggle('split', split); document.body.classList.toggle('splitV', split && !wide);
   const w = split && wide ? W / 2 : W, h = split && !wide ? H / 2 : H;
   if (Math.abs(camera.aspect - w / h) > 1e-4) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
@@ -5558,8 +5562,8 @@ document.getElementById('recBtn').addEventListener('click', () => {
 document.getElementById('delAutoBtn').addEventListener('click', () => { autoRec = null; store.removeItem('biobuzz.auto'); buildMenu(); });
 
 window.addEventListener('resize', () => {
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  camera.aspect = window.innerWidth / window.innerHeight;
+  renderer.setSize(pant().w, pant().h);
+  camera.aspect = pant().w / pant().h;
   camera.updateProjectionMatrix();
   encuadra(view);
 });
@@ -5604,7 +5608,7 @@ let heroeT = 0;
 function heroeDraw() {                                        // devuelve true si dibujó la escena del menú
   const ver = heroeListo(); if (heroe.g) heroe.g.visible = ver; document.body.classList.toggle('vitrina', !!ver); if (!ver) { heroe.t = 0; return false; }
   if (!heroe.g) pedestal(); heroeModelo();
-  const now = performance.now(), dt = Math.min(0.05, (now - heroeT) / 1000), W = window.innerWidth, H = window.innerHeight, cam = heroe.cam; heroeT = now; if (!heroe.t) heroe.dx = null; heroe.t += dt;
+  const now = performance.now(), dt = Math.min(0.05, (now - heroeT) / 1000), W = pant().w, H = pant().h, cam = heroe.cam; heroeT = now; if (!heroe.t) heroe.dx = null; heroe.t += dt;
   heroe.vel += ((heroe.drag || quieto ? 0 : 0.22) - heroe.vel) * Math.min(1, dt * 2.5); if (!heroe.drag) heroe.giro += heroe.vel * dt;
   heroe.pop = Math.min(1, heroe.pop + dt * 2.6); const e = 1 - (1 - heroe.pop) ** 3; heroe.root.scale.setScalar(0.82 + 0.18 * e); heroe.root.rotation.y = heroe.giro;
   if (!quieto) { heroe.m.fly.rotation.z -= dt * 2; heroe.m.roller.rotation.z -= dt * 0.7; heroe.m.turret.rotation.y = Math.sin(heroe.t * 0.5) * 0.25; heroe.m.feed.rotation.z += dt * 0.7; }
@@ -6330,7 +6334,7 @@ async function horizontal() {                                // Android gira y l
 }
 let girado = false;
 function cuidaGiro() {                                       // en vertical el partido se detiene (en línea no se puede) y se pide girar
-  const p = tel && innerWidth < innerHeight && innerWidth < 600 && !!st && RUNNING.includes(st.phase) && overlay.style.display === 'none';
+  const p = tel && pant().w < pant().h && pant().w < 600 && !!st && RUNNING.includes(st.phase) && overlay.style.display === 'none';
   if (document.body.classList.contains('parado') !== p) document.body.classList.toggle('parado', p);
   if (net.on) { girado = false; return; }
   if (p && !paused) { paused = girado = true; releaseAll(); } else if (!p && girado) { girado = false; if (overlay.style.display === 'none') { paused = false; updateTouchUi(); } }
@@ -6351,6 +6355,13 @@ if (tel) {
   const iphone = /iPhone|iPod/.test(navigator.userAgent), suelta = navigator.standalone || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
   $('notaPhone').textContent = suelta ? '' : iphone ? 'Para jugar en pantalla completa en iPhone: toca Compartir, luego «Agregar a inicio», y abre el juego desde ese ícono.' : android ? 'Al empezar, el juego se pone en horizontal y en pantalla completa.' : '';
   for (const ev of ['orientationchange', 'pageshow']) addEventListener(ev, () => { for (const t of [80, 350, 800]) setTimeout(() => dispatchEvent(new Event('resize')), t); });   // Safari avisa antes de tener el tamaño nuevo
+  new ResizeObserver(() => { if (document.body.clientWidth !== pantalla.w || document.body.clientHeight !== pantalla.h) dispatchEvent(new Event('resize')); }).observe(document.body);
+  if (iphone && suelta) {                                     // abierto desde el ícono: al girar, el iPhone a veces deja arriba el hueco de la isla; volver a leer la etiqueta de pantalla lo obliga a rehacer la página
+    raiz.classList.add('suelta'); const v = document.querySelector('meta[name=viewport]'), cubre = v.content; let ya = 0;
+    const hueco = () => { const alto = window.matchMedia('(orientation: landscape)').matches ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height); return alto - document.body.clientHeight > 20; };
+    const llena = () => { scrollTo(0, 0); if (!hueco() || ya >= 3 || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; ya++; v.content = cubre.replace('cover', 'auto'); setTimeout(() => { v.content = cubre; scrollTo(0, 0); setTimeout(llena, 400); }, 60); };
+    for (const ev of ['orientationchange', 'pageshow']) addEventListener(ev, () => { ya = 0; setTimeout(llena, 500); }); setTimeout(llena, 900);
+  }
   updateTouchUi();
 }
 // si el teléfono le quita la memoria gráfica al juego, al volver se rehacen los reflejos
