@@ -473,6 +473,14 @@ body.tel { position: fixed; inset: 0; overscroll-behavior: none; -webkit-touch-c
 .tel.parado #gira { display: grid; } #gira { position: fixed; inset: 0; z-index: 40; background: #050c0bf5; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; }
 #gira svg { width: 108px; height: 108px; fill: none; stroke: var(--pollen); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; } #gira b { font: 800 36px/1 var(--disp); } #gira p { margin: 0; max-width: 30ch; color: var(--ink2); } #gira button { min-height: 48px; padding: 0 24px; background: var(--pollen); color: var(--pollen-ink); font: 700 19px var(--disp); border-radius: 0; }
 #gira rect { transform-origin: 24px 24px; animation: gira 2.4s cubic-bezier(.6,0,.2,1) infinite; } @keyframes gira { 0%, 20% { transform: rotate(0); } 55%, 100% { transform: rotate(90deg); } } @media (prefers-reduced-motion: reduce) { #gira rect { animation: none; transform: rotate(90deg); } }
+/* iPhone: ni la pausa ni la ficha del robot quedan debajo de la isla; en teléfonos anchos la ficha se encimaba con el menú */
+@media (orientation: landscape) and (max-height: 560px) {
+  .tel .ficha { display: none !important; } .tel #overlay:is([data-v=end], [data-v=cup]) .tibu { display: none; }
+  .tel #overlay:is([data-v=robot], [data-v=match], [data-v=controls], [data-v=screen], [data-v=net]) .lado { display: none; }
+  .tel #overlay:is([data-v=robot], [data-v=match], [data-v=controls], [data-v=screen], [data-v=net]) .panel { left: 0; width: 100%; box-sizing: border-box; }
+  .tel:not(.vitrina) #overlay[data-v=home] .lado { box-sizing: border-box; padding: calc(12px + var(--st)) calc(12px + var(--sr)) calc(10px + var(--sb)) calc(22px + var(--sl)); }
+}
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 901px) { .tel:not(.vitrina) #overlay[data-v=home] .lado { width: calc(330px + var(--sl)); padding-right: 12px; } }
 /* =====================================================================
    Marcador: misma distribución que la pantalla oficial de FTC Live (temporada BIOBUZZ). 1em = 1/80 del ancho
    ===================================================================== */
