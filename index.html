@@ -29,7 +29,10 @@
   if (window.HTMLScriptElement && HTMLScriptElement.supports && !HTMLScriptElement.supports('importmap')) addEventListener('DOMContentLoaded', function () { fallo('Este navegador es demasiado viejo para el juego. Actualízalo, o usa una versión reciente de Chrome, Edge o Firefox.', 'sin importmap'); });
 })();
 </script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050c0b">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BioBuzz 3D">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono.png"><link rel="icon" href="icono.png">
 <title>BioBuzz 3D - Práctica FTC</title>
 <meta name="claude:search" content="Juego 3D de práctica de FTC BIOBUZZ con la cancha del CAD oficial, física real y reglas del manual. Manejas tu robot, recoges pelotas, las lanzas a la colmena y juegas 2 vs 2 contra robots de la IA. Simulador de robótica tipo FIRST Tech Challenge con marcador de transmisión.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -406,13 +409,78 @@ body.net .tabs.nav [data-tab=match] { display: none; }
 .mando .designs:has(.foco) .dcard:not(.foco) { opacity: .62; }
 .big:is(:is(:focus-visible, .foco), .foco) { background: #fff; color: var(--pollen-ink); }
 #sinGpu { display: none; margin: 18px 0 0; padding: 10px 12px; font-size: 13.5px; line-height: 1.45; color: var(--ink); background: rgba(0,0,0,.55); } body.sintarjeta #overlay[data-v=home] #sinGpu { display: block; }
+/* =====================================================================
+   Teléfonos y tabletas: dos pulgares, en horizontal. Lo que se toca va abajo a los lados; arriba, solo lo que se lee
+   ===================================================================== */
+:root { --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --st: env(safe-area-inset-top, 0px); }
+#gira, #topbtns #camBtn, #topbtns #pantBtn, .zona, #notaPhone { display: none; }
+body.tel { position: fixed; inset: 0; overscroll-behavior: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+.tel *, .tel *::before, .tel *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.tel :is(input[type=text], input[type=number], select, textarea) { font-size: 16px !important; }             /* con menos, el iPhone acerca la página al escribir */
+.tel :is(#panelX, .seg button, .tabs button, .bind) { min-height: 44px; }
+.tel #notaPhone { display: block; } .tel .keyhint { display: none; }
+.tel #topbtns { top: calc(8px + var(--st)); right: calc(10px + var(--sr)); } .tel #topbtns button { width: 44px; height: 44px; }
+.tel:not(.vitrina) #topbtns #muteBtn { display: none; } .tel:not(.vitrina) #topbtns #camBtn, .tel.conpant #topbtns #pantBtn { display: grid; }
+.tel #views { display: none !important; }
+.tel #hud { top: calc(8px + var(--st)); left: 50%; transform: translateX(-50%); align-items: center; }
+.tel .board .side { min-width: 78px; padding: 0 10px; gap: 8px; } .tel .board .side.r { padding-left: 18px; } .tel .board .side.b { padding-right: 18px; } .tel .board .pts { font-size: 28px; } .tel .board .clock { font-size: 25px; } .tel .board .mid { min-width: 82px; padding: 5px 10px 4px; } .tel .board .phase { font-size: 11px; line-height: 1.1; } .tel .board .tips { display: block; font-size: 10px; } .tel .board .tips b { font-size: 14px; }
+.tel #freeBar button { padding: 3px 10px; font-size: 12px; min-height: 34px; } .tel #hud .sub { display: block; font-size: 12px; padding: 2px 10px; } .tel.free #toast { top: calc(110px + var(--st)) !important; } .tel #toast { top: calc(84px + var(--st)); font-size: 15px; padding-block: 5px; }
+.tel #status { top: calc(8px + var(--st)); left: calc(10px + var(--sl)); bottom: auto; width: 172px !important; padding: 5px 10px !important; } .tel.free #status { top: calc(8px + var(--st)); }
+.tel:not(.fullhud) #status .row > span:first-child { font-size: 0; } .tel:not(.fullhud) #status .row > span:first-child::after { content: 'Llevas'; font-size: 12.5px; } .tel:not(.fullhud) #status .row:has(#sShot) > span:first-child::after { content: 'Tiro'; } .tel:not(.fullhud) #status .bat > span:first-child::after { content: 'Batería'; }
+.tel #status .load i { width: 15px; height: 15px; } .tel #status .tag { font-size: 12.5px; } .tel:not(.fullhud) #sShot { font-size: 12px; letter-spacing: -.01em; }
+.tel #status2 { top: calc(8px + var(--st)); bottom: auto; right: calc(112px + var(--sr)); width: 150px !important; padding: 5px 10px !important; }
+/* órdenes al compañero: un solo botón que se abre */
+.tel #orders, .tel.free #orders { top: calc(72px + var(--st)); left: calc(10px + var(--sl)); right: auto; flex-direction: column; } .tel #orders .ttl { display: block; font-size: 11px; text-shadow: 0 1px 4px #000; } .tel #orders kbd { display: none; } .tel #orders button { min-height: 38px; padding: 4px 14px; font-size: 13px; } .tel #orders:not(.ab) button:not(.on) { display: none; }
+.tel #orders button.on::after { content: ''; margin-left: 4px; border: 4px solid transparent; border-top-color: #fff; translate: 0 2px; } .tel #orders.ab { z-index: 8; } .tel #orders.ab button { min-height: 40px; width: 132px; } .tel #orders.ab button.on::after { display: none; }
+.tel #avisoU { bottom: auto; top: calc(84px + var(--st)); white-space: nowrap; }
+
+/* palancas: aparecen donde pones el pulgar */
+.tel #touch { --d: calc(132px * var(--ts, 1)); --b: calc(58px * var(--ts, 1)); }
+.tel .zona { display: block; position: absolute; bottom: 0; pointer-events: auto; touch-action: none; } .tel #zonaL { left: 0; width: 42%; height: 68%; } .tel #zonaR { right: 0; width: 42%; height: 66%; }
+.tel .stick { pointer-events: none; width: var(--d); height: var(--d); bottom: calc(16px + var(--sb)); opacity: .75; transition: opacity .12s; } .tel .stick.vivo { opacity: 1; background: #0b202480; border-color: #ffffff80; }
+.tel #stickL { left: calc(22px + var(--sl)); } .tel #stickR { right: calc(18px + var(--sr)); }
+.tel #stickR::before, .tel #stickR::after { content: ''; position: absolute; top: 50%; width: 9px; height: 9px; margin-top: -5px; border: solid #fff6d8a0; border-width: 0 2px 2px 0; } .tel #stickR::before { left: 11px; transform: rotate(135deg); } .tel #stickR::after { right: 11px; transform: rotate(-45deg); }
+.tel #tbtns { position: static; display: contents; } .tel #touch #tbtns button { position: absolute; width: var(--b); height: calc(46px * var(--ts, 1)); border-radius: 4px; background: #07110fd0; border: 1px solid #ffffff2e; font-size: 11.5px; padding: 2px; pointer-events: auto; transform: none; }
+.tel #touch #tbtns button.pres { background: #ffffff40; } .tel #touch #tbtns button.on { background: var(--ok); color: #062; }
+.tel #touch { --r0: calc(18px + var(--sr)); --b0: calc(16px + var(--sb)); --p: calc(var(--b) + 6px); --f: calc(46px * var(--ts, 1) + 6px); }
+.tel #touch [data-b=launch] { width: calc(88px * var(--ts, 1)) !important; height: calc(78px * var(--ts, 1)) !important; right: calc(var(--r0) + var(--d) + 12px); bottom: var(--b0); background: var(--pollen) !important; color: var(--pollen-ink); border: 0 !important; clip-path: var(--hex); font: 800 calc(19px * var(--ts, 1)) var(--disp) !important; } .tel #touch [data-b=launch].pres { background: #ffe9a3 !important; }
+.tel #touch [data-b=align] { right: calc(var(--r0) + var(--d) + 12px + 15px * var(--ts, 1)); bottom: calc(var(--b0) + 78px * var(--ts, 1) + 8px); }
+.tel #touch :is([data-b=slow], [data-b=outtake], [data-b=intake]) { bottom: calc(var(--b0) + var(--d) + 10px); } .tel #touch :is([data-b=pollen], [data-b=nectar], [data-b=retrieve]) { bottom: calc(var(--b0) + var(--d) + 10px + var(--f)); }
+.tel #touch :is([data-b=slow], [data-b=retrieve]) { right: var(--r0); } .tel #touch :is([data-b=outtake], [data-b=nectar]) { right: calc(var(--r0) + var(--p)); } .tel #touch :is([data-b=intake], [data-b=pollen]) { right: calc(var(--r0) + var(--p) * 2); }
+.tel #touch.autoin [data-b=intake], .tel #touch.sinflor :is([data-b=pollen], [data-b=nectar], [data-b=retrieve]) { display: none; }
+/* zurdos: todo en espejo */
+.tel #touch.swap #zonaL { left: auto; right: 0; } .tel #touch.swap #zonaR { right: auto; left: 0; } .tel #touch.swap #stickL { left: auto; right: calc(22px + var(--sr)); } .tel #touch.swap #stickR { right: auto; left: calc(18px + var(--sl)); }
+.tel #touch.swap { --r0: calc(18px + var(--sl)); } .tel #touch.swap #tbtns button { right: auto; } .tel #touch.swap [data-b=launch] { left: calc(var(--r0) + var(--d) + 12px); } .tel #touch.swap [data-b=align] { left: calc(var(--r0) + var(--d) + 12px + 15px * var(--ts, 1)); }
+.tel #touch.swap :is([data-b=slow], [data-b=retrieve]) { left: var(--r0); } .tel #touch.swap :is([data-b=outtake], [data-b=nectar]) { left: calc(var(--r0) + var(--p)); } .tel #touch.swap :is([data-b=intake], [data-b=pollen]) { left: calc(var(--r0) + var(--p) * 2); }
+.tel:has(#touch.swap) #orders { left: auto; right: calc(10px + var(--sr)); } .tel #status .hint { display: none; }
+
+/* menú en horizontal: opciones a la izquierda, tu robot a la derecha */
+@media (orientation: landscape) and (max-height: 560px) {
+  .tel.vitrina [data-v=home] .lado { position: absolute; inset: 0 auto 0 0; width: calc(330px + var(--sl)); min-height: 0; padding: calc(12px + var(--st)) 12px calc(10px + var(--sb)) calc(22px + var(--sl)); overflow-y: auto; touch-action: pan-y; }
+  .tel.vitrina #overlay[data-v=home] { background: linear-gradient(90deg, #050c0bf2 0, #050c0bc4 calc(270px + var(--sl)), #050c0b00 calc(470px + var(--sl))); overflow: hidden; }
+  .tel .marca { font-size: 19px; gap: 9px; } .tel .marca .mark { width: 30px; height: 26px; } .tel .marca .mark svg { width: 17px; height: 17px; }
+  .tel.vitrina [data-v=home] .cta { margin: 8px 0 0; gap: 0; } .tel .cta button { font-size: 23px; padding-block: 8px; } .tel .cta :is(#start, #resumeBtn) { font-size: 29px; padding-block: 9px; margin-bottom: 4px; } .tel .cta #start:disabled { font-size: 23px; }
+  .tel [data-v=home] .tabs.nav { margin: 6px 0 auto; padding-top: 5px; display: grid; grid-template-columns: auto auto; gap: 0 12px; } .tel .tabs.nav button { font-size: 17.5px; padding-block: 7px; min-height: 36px; }
+  .tel #title { font-size: 32px; margin: 8px 0 2px; } .tel #subtitle { font-size: 13px; margin-bottom: 4px; }
+  .tel #overlay .panel { padding: 0 calc(18px + var(--sr)) calc(24px + var(--sb)) calc(18px + var(--sl)); } .tel .panel > header { padding: 8px 0; margin: 0 0 6px; } .tel #panelT { font-size: 27px; } .tel #overlay:not([data-v=home]) .lado { padding-left: calc(20px + var(--sl)); padding-right: calc(20px + var(--sr)); }
+  .tel #overlay[data-v=net] .lado { display: none; }
+  .tel #overlay:is([data-v=end], [data-v=cup]) { overflow: hidden; } .tel #overlay:is([data-v=end], [data-v=cup]) .lado { position: absolute; inset: 0 auto 0 0; width: calc(236px + var(--sl)); min-height: 0; padding: calc(12px + var(--st)) 8px 10px calc(18px + var(--sl)); overflow-y: auto; }
+  .tel #overlay:is([data-v=end], [data-v=cup]) .panel { position: absolute; inset: 0 0 0 calc(236px + var(--sl)); width: auto; overflow-y: auto; } .tel :is([data-v=end], [data-v=cup]) .cta { margin-top: 8px; } .tel [data-v=end] .cta #start { font-size: 25px; } .tel #subtitle { line-height: 1.3; }
+  .tel .designs { grid-template-columns: repeat(3, 1fr); } .tel .dcard .shot { aspect-ratio: 2.1; } .tel .dcard b { font-size: 16px; } .tel .dcard small { font-size: 11.5px; }
+  .tel .verdict { font-size: 34px; } .tel .final .team { padding: 8px 16px; } .tel .final .team .n { font-size: 50px; } .tel .group { margin-bottom: 20px; }
+}
+/* en vertical no se juega: se pide girar */
+.tel.parado #gira { display: grid; } #gira { position: fixed; inset: 0; z-index: 40; background: #050c0bf5; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; }
+#gira svg { width: 108px; height: 108px; fill: none; stroke: var(--pollen); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; } #gira b { font: 800 36px/1 var(--disp); } #gira p { margin: 0; max-width: 30ch; color: var(--ink2); } #gira button { min-height: 48px; padding: 0 24px; background: var(--pollen); color: var(--pollen-ink); font: 700 19px var(--disp); border-radius: 0; }
+#gira rect { transform-origin: 24px 24px; animation: gira 2.4s cubic-bezier(.6,0,.2,1) infinite; } @keyframes gira { 0%, 20% { transform: rotate(0); } 55%, 100% { transform: rotate(90deg); } } @media (prefers-reduced-motion: reduce) { #gira rect { animation: none; transform: rotate(90deg); } }
+body:not(.gultra) #fxUltra { display: none; } #avisoU { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; background: #0b1412f2; color: var(--ink); font-size: 14.5px; } #avisoU[hidden] { display: none; } #avisoU button { padding: 8px 12px; background: #ffffff1f; color: var(--ink); border: 0; font: inherit; cursor: pointer; } #avisoU button:first-of-type { background: var(--pollen); color: var(--pollen-ink); }
 body.gmin *, body.gmin *::before, body.gmin *::after { backdrop-filter: none !important; }
 </style>
 <!-- Cancha y colisiones convertidas del CAD oficial (STEP). Debe estar junto a este archivo. -->
 <script src="field-data.js"></script>
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
   "rapier-simd": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-simd-compat@0.21.0/dist/rapier.mjs",
   "rapier": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs" } }
@@ -430,6 +498,8 @@ body.gmin *, body.gmin *::before, body.gmin *::after { backdrop-filter: none !im
   <div id="freeBar"><button id="timerBtn" aria-pressed="false">Temporizador AUTO 30 s</button><button id="freeReset">Reiniciar cancha</button></div>
 </div>
 <div id="toast"></div>
+<div id="gira" role="status"><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="36" rx="3"/></svg><b>Gira tu teléfono</b><p>Se juega en horizontal. Si la pantalla no gira, quita el bloqueo de rotación.</p><button id="giraBtn">Ponerlo en horizontal</button></div>
+<div id="avisoU" role="status" hidden>Ultra va lento en este equipo.<button id="avisoSi">Pasar a Alta</button><button id="avisoNo">Seguir en Ultra</button></div>
 <div id="splitLine"></div>
 <div id="status">
   <div class="who">Jugador 1</div>
@@ -452,11 +522,14 @@ body.gmin *, body.gmin *::before, body.gmin *::after { backdrop-filter: none !im
   <button data-view="top">Arriba</button>
 </div>
 <div id="topbtns">
+  <button id="pantBtn" aria-label="Pantalla completa"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button id="camBtn" aria-label="Cambiar cámara"><svg class="i" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
   <button id="muteBtn" aria-label="Sonido"></button>
   <button id="menuBtn" aria-label="Menú"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div>
 <div id="orders"></div>
 <div id="touch">
+  <div class="zona" id="zonaL"></div><div class="zona" id="zonaR"></div>
   <div class="stick" id="stickL"><div class="knob"></div></div>
   <div class="stick" id="stickR"><div class="knob"></div></div>
   <div id="tbtns">
@@ -503,7 +576,7 @@ body.gmin *, body.gmin *::before, body.gmin *::after { backdrop-filter: none !im
             <button id="netCreate">Crear una sala</button>
             <form id="netForm"><input type="text" id="netCode" maxlength="5" placeholder="Código" aria-label="Código de la sala" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="netGo">Entrar</button></form>
           </div>
-          <p class="note">Hasta 4 personas, cada quien desde su computadora. Los navegadores se conectan entre sí, así que los de la sala podrían ver la dirección IP de los demás: juega con gente que conozcas.</p>
+          <p class="note">Hasta 4 personas, cada quien desde su computadora o teléfono. Los navegadores se conectan entre sí, así que los de la sala podrían ver la dirección IP de los demás: juega con gente que conozcas.</p>
         </div>
         <div id="netRoom" hidden>
           <div class="netcode"><span>Sala</span><b id="netCodeB"></b><button id="netCopy">Copiar link</button></div>
@@ -601,7 +674,7 @@ body.gmin *, body.gmin *::before, body.gmin *::after { backdrop-filter: none !im
         <section class="page" data-page="controls">
           <div class="group">
             <h3>Manejo</h3>
-            <div class="field"><label for="drive">Modo</label><select id="drive"><option value="field">Según la cámara (field-centric)</option><option value="robot">Según el robot (robot-centric)</option><option value="tank">Tanque (sin strafe)</option></select></div>
+            <div class="field"><label for="drive">Modo</label><select id="drive"><option value="robot">Según el robot (robot-centric)</option><option value="field">Según la cámara (field-centric)</option><option value="tank">Tanque (sin strafe)</option></select></div>
             <div class="field"><label for="intakeMode">Intake</label><select id="intakeMode"><option value="auto">Siempre encendido</option><option value="toggle">Un toque enciende o apaga</option><option value="hold">Mantener para recoger</option></select></div>
             <div class="field"><label for="moveSens">Velocidad máxima al manejar</label><input type="range" id="moveSens" min="0.3" max="1" step="0.05"><output id="moveSensOut"></output></div>
             <div class="field"><label for="turnSens">Sensibilidad de giro</label><input type="range" id="turnSens" min="0.3" max="1.5" step="0.05"><output id="turnSensOut"></output></div>
@@ -638,8 +711,10 @@ body.gmin *, body.gmin *::before, body.gmin *::after { backdrop-filter: none !im
         <section class="page" data-page="screen">
           <div class="group">
             <h3>Gráficos</h3>
-            <div class="field"><label for="gfx">Calidad</label><select id="gfx"><option value="min">Mínima: equipos sin tarjeta gráfica</option><option value="low">Baja: teléfonos y laptops lentas</option><option value="med">Media</option><option value="high">Alta</option></select></div>
-            <p class="note">Si el juego va lento, usa calidad baja: apaga sombras y baja la resolución.</p>
+            <div class="field"><label for="gfx">Calidad</label><select id="gfx"><option value="min">Mínima: equipos sin tarjeta gráfica</option><option value="low">Baja: teléfonos y laptops lentas</option><option value="med">Media</option><option value="high">Alta</option><option value="ultra">Ultra: con buena tarjeta gráfica</option></select></div>
+            <p class="note" id="notaPhone"></p>
+            <div id="fxUltra"><p class="note">Efectos de Ultra</p><label class="check"><input type="checkbox" id="fxBrillo"> Resplandor en luces y pantallas</label><label class="check"><input type="checkbox" id="fxHaces"> Haces de luz en el aire</label><label class="check"><input type="checkbox" id="fxMov"> Desenfoque de movimiento</label></div>
+            <p class="note">Si el juego va lento, usa calidad baja: apaga sombras y baja la resolución. Al cambiar de calidad, tarda unos segundos en prepararse.</p>
           </div>
           <div class="group">
             <h3>En la cancha</h3>
@@ -838,21 +913,23 @@ const AUTOS = {   // rutinas de AUTO vistas en partidos, con peso por nivel [bá
 // los tops mundiales casi todos llevan torreta: Élite = solo torretas; Competitivo = sobre todo torretas
 const DESIGN_BY_LEVEL = { basic: ['starter', 'starter', 'fixed', 'sorter'], comp: ['turret', 'turret', 'speedster', 'tank4', 'fixed', 'sorter', 'compact'], elite: ['turret', 'turret', 'speedster', 'speedster', 'tank4', 'compact'] };
 
-const defaults = { nick: '', team: null, netLevel: 'comp', netFill: 'ai', netAi: 'comp', netAuto: 'ai', players: 'one', p1Dev: 'kb', p2Dev: 'pad', design2: 'compact', design: 'turret', preset: 'comp', robot: { ...PRESETS.comp }, drive: 'field', rules: 'practice', startPos: 'center', hiveCom: 28,
+const defaults = { nick: '', team: null, netLevel: 'comp', netFill: 'ai', netAi: 'comp', netAuto: 'ai', players: 'one', p1Dev: 'kb', p2Dev: 'pad', design2: 'compact', design: 'turret', preset: 'comp', robot: { ...PRESETS.comp }, drive: 'robot', rules: 'practice', startPos: 'center', hiveCom: 28,
                    manualAuto: false, usePad: true, lineup: 'full', freeLineup: 'solo', partnerLevel: 'comp', rivalLevel: 'comp', aiDefense: 'real',
-                   gfx: 'med', touchMode: 'auto', sound: true, waitReady: true, aimAssist: true, showArc: true, battery: false, batQ: 100, batAge: 'new', fullHud: false, shop: SHOP_START,
+                   gfx: 'med', fxBrillo: true, fxHaces: true, fxMov: true, touchMode: 'auto', sound: true, waitReady: true, aimAssist: true, showArc: true, battery: false, batQ: 100, batAge: 'new', fullHud: false, shop: SHOP_START,
                    intakeMode: 'auto', moveSens: 1, turnSens: 1, keyRamp: 7, deadzone: 0.1, stickCurve: 0.65, invertY: false, touchSize: 1, touchSwap: false, binds: null, keyNames: {} };
 let cfg;
 // Juego online: host = esta computadora lleva la física oficial; guest = la sigue. who: de qué jugador es lo que se simula ahora
 const net = { on: false, host: false, guest: false, mine: true, players: [], busy: false, room: null, sim: false, who: null, lag: 0, jitter: 0, loss: 0, relay: false, match: 0, ping: 0, prevPlayers: null, com: 28, err: 0 };
 const store = { getItem(k) { try { return localStorage.getItem(k); } catch { return null; } }, setItem(k, v) { try { localStorage.setItem(k, v); } catch {} }, removeItem(k) { try { localStorage.removeItem(k); } catch {} } };
 try { cfg = { ...defaults, ...JSON.parse(store.getItem('biobuzz.cfg2') || '{}') }; cfg.robot = { ...PRESETS.comp, ...cfg.robot }; if (!designFor(cfg.design)) cfg.design = 'turret'; if (!designFor(cfg.design2)) cfg.design2 = 'compact'; if (!SHOP_RE.test(cfg.shop)) cfg.shop = SHOP_START;
+  if (!cfg.drive2) { if (cfg.drive === 'field') cfg.drive = 'robot'; cfg.drive2 = true; }
   if (cfg.autoIntake === false) cfg.intakeMode = 'hold'; delete cfg.autoIntake;
   if (PRESETS[cfg.preset]) cfg.robot = { ...PRESETS[cfg.preset] }; }                // los niveles usan siempre los números actuales
 catch { cfg = { ...defaults, robot: { ...PRESETS.comp } }; }
 const saveCfg = () => store.setItem('biobuzz.cfg2', JSON.stringify(cfg));
 let autoRec = null;
 try { autoRec = JSON.parse(store.getItem('biobuzz.auto') || 'null'); } catch { autoRec = null; }
+const tel = matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0, android = /Android/i.test(navigator.userAgent), nitidez = { r: 1.3, techo: 9, fijo: false, antes: 0, de: 1 };   // tel: se maneja con los dedos
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 if (!store.getItem('biobuzz.cfg2') && isTouch) cfg.gfx = 'low';
 
@@ -1210,6 +1287,7 @@ function cupTreeHtml() {
 }
 function initCup() {
   $('cupBtn').addEventListener('click', cupOpen); $('teamNum').addEventListener('input', showTeamName);
+  for (const id of ['fxBrillo', 'fxHaces', 'fxMov']) { const e = $(id); e.checked = cfg[id]; e.onchange = () => { cfg[id] = e.checked; saveCfg(); }; }
   for (const id of ['fullHud']) { const e = $(id); e.checked = cfg[id]; e.onchange = () => { cfg[id] = e.checked; saveCfg(); document.body.classList.toggle('fullhud', cfg.fullHud); }; }
   document.body.classList.toggle('fullhud', cfg.fullHud);
 }
@@ -1218,7 +1296,7 @@ function initCup() {
 // Sonido (generado por el navegador)
 // =====================================================================
 let actx = null;
-function audio() { if (!cfg.sound) return null; if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } } if (actx.state === 'suspended') actx.resume(); return actx; }
+function audio() { if (!cfg.sound) return null; if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } } if (actx.state !== 'running') actx.resume(); return actx; }
 function tone(freq, dur, type = 'sine', vol = 0.15, slide = 0, delay = 0) {
   const a = audio(); if (!a) return;
   const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
@@ -1252,13 +1330,30 @@ for (const k in SFX) { const f = SFX[k]; SFX[k] = (...a) => { if (netSfx(k, a)) 
 // Escena
 // =====================================================================
 const canvas = document.getElementById('game');
-const sinSuavizar = isTouch || cfg.gfx === 'min' || (() => {    // sin tarjeta gráfica, suavizar bordes cuesta demasiado y solo se puede decidir aquí
+const sinSuavizar = (tel ? navigator.deviceMemory < 4 : isTouch) || cfg.gfx === 'min' || (() => {    // sin tarjeta gráfica, suavizar bordes cuesta demasiado y solo se puede decidir aquí
   try { const gl = document.createElement('canvas').getContext('webgl'), x = gl.getExtension('WEBGL_debug_renderer_info'), n = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); gl.getExtension('WEBGL_lose_context')?.loseContext(); return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(n); } catch { return false; }
 })();
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !sinSuavizar, powerPreference: 'high-performance' });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-const scene = new THREE.Scene();
+const scene = new THREE.Scene(), SOMBRA_N = 120, SOMBRA_F = 460;
+THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace('float getShadow( sampler2D shadowMap,', `
+
+  #if defined( SHADOWMAP_TYPE_PCF )
+  float distSombra( float z ) { return ${(SOMBRA_N * SOMBRA_F).toFixed(1)} / ( ${SOMBRA_F.toFixed(1)} - z * ${(SOMBRA_F - SOMBRA_N).toFixed(1)} ); }
+  float sombraSuave( sampler2D mapa, vec2 tam, float muestras, vec3 c ) {
+    float g = 6.2832 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ), suma = 0.0, n = 0.0, busca = 0.011; vec2 d = vec2( cos( g ), sin( g ) ); const mat2 R = mat2( -0.73737, 0.67549, -0.67549, -0.73737 ); int N = int( muestras );
+    for ( int i = 0; i < 10; i ++ ) { float z = unpackRGBAToDepth( texture2DLodEXT( mapa, c.xy + d * sqrt( ( float( i ) + 0.5 ) / 10.0 ) * busca, 0.0 ) ), k = step( z, c.z ); suma += distSombra( z ) * k; n += k; d = R * d; }
+    float ancho = clamp( ( distSombra( c.z ) - suma / max( n, 1.0 ) ) * 0.00017, 1.3 / tam.x, busca ), luz = 0.0;
+    for ( int i = 0; i < N; i ++ ) { luz += step( c.z, unpackRGBAToDepth( texture2DLodEXT( mapa, c.xy + d * sqrt( ( float( i ) + 0.5 ) / muestras ) * ancho, 0.0 ) ) ); d = R * d; }
+    return n < 0.5 ? 1.0 : luz / muestras;
+  }
+  #endif
+  float getShadow( sampler2D shadowMap,`).replace('if ( frustumTest ) {', `
+    #if defined( SHADOWMAP_TYPE_PCF )
+      if ( frustumTest ) shadow = sombraSuave( shadowMap, shadowMapSize, shadowRadius, shadowCoord.xyz ); frustumTest = false;
+    #endif
+    if ( frustumTest ) {`);
 // Tono "neutral" (Khronos PBR): solo comprime los brillos, así POLLEN, NECTAR y alianzas conservan su color
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `vec3 CustomToneMapping( vec3 color ) {
   color *= toneMappingExposure; float x = min( color.r, min( color.g, color.b ) ), o = x < 0.08 ? x - 6.25 * x * x : 0.04; color -= o;
@@ -1285,14 +1380,16 @@ let fieldScene = null;
 const ligero = { geo: new WeakMap(), mat: new WeakMap(), res: 0.5, filtro: new Map() };   // ver Calidad Mínima
 function applyGfx() {
   const g = cfg.gfx;
-  if (g !== 'min') ligeroSale(); else if (fieldScene) traeSimplifica(); document.body.classList.toggle('gmin', g === 'min');
-  renderer.setPixelRatio(g === 'min' ? Math.min(1, devicePixelRatio) * ligero.res : g === 'low' ? Math.min(1, devicePixelRatio) * 0.75 : g === 'med' ? Math.min(1.5, devicePixelRatio) : Math.min(2, devicePixelRatio));
+  if (g !== 'min') ligeroSale(); else if (fieldScene) traeSimplifica(); document.body.classList.toggle('gmin', g === 'min'); document.body.classList.toggle('gultra', g === 'ultra');
+  if (g !== 'ultra') try { ultra.soltar(); haces.visible = false; } catch {}                // todavía no existe la primera vez
+  renderer.setPixelRatio(g === 'ultra' ? Math.min(2, Math.max(1, devicePixelRatio) * 1.25) : g === 'min' ? Math.min(1, devicePixelRatio) * ligero.res : tel && /low|med/.test(g) ? Math.min(nitidez.r, devicePixelRatio) : g === 'low' ? Math.min(1, devicePixelRatio) * 0.75 : g === 'med' ? Math.min(1.5, devicePixelRatio) : Math.min(2, devicePixelRatio));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = g !== 'low' && g !== 'min';
   sun.castShadow = g !== 'low' && g !== 'min';
   sun.shadow.mapSize.set(g === 'high' ? 2048 : 1024, g === 'high' ? 2048 : 1024);
   if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
-  for (const m of crowd) { m.count = Math.round(m.userData.max * (g === 'high' ? 1 : g === 'med' ? 0.7 : 0)); m.visible = m.count > 0; }
+  for (const m of crowd) { m.count = Math.round(m.userData.max * (/high|ultra/.test(g) ? 1 : g === 'med' ? 0.7 : 0)); m.visible = m.count > 0; }
+  luzGfx(g);
   scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
 }
 // =====================================================================
@@ -1419,7 +1516,7 @@ function vestirArmazon(root) {
 // =====================================================================
 const azar = (s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 0) >>> 0) / 4294967296)(7);   // siempre la misma arena
 const canvasTex = (w, h, paint) => { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
-{ // reflejos: un techo oscuro con filas de lámparas y luz suave a los lados
+function hazReflejos() { // reflejos: un techo oscuro con filas de lámparas y luz suave a los lados
   const env = new THREE.Scene(), lamp = (c, k, x, y, z, w, h, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k) })); m.position.set(x, y, z); env.add(m); };
   env.add(new THREE.Mesh(new THREE.BoxGeometry(40, 20, 40), new THREE.MeshBasicMaterial({ color: 0x1b1f26, side: THREE.BackSide })));
   lamp(0x55585c, 1, 0, -9, 0, 40, 0.5, 40);
@@ -1427,6 +1524,7 @@ const canvasTex = (w, h, paint) => { const c = document.createElement('canvas');
   for (const s of [-19, 19]) { lamp(0xdfe8f5, 0.8, s, 2, 0, 0.3, 5, 30); lamp(0xdfe8f5, 0.8, 0, 2, s, 30, 5, 0.3); }
   const gen = new THREE.PMREMGenerator(renderer); scene.environment = gen.fromScene(env, 0.02).texture; gen.dispose();
 }
+hazReflejos();
 const arena = new THREE.Group(); scene.add(arena);
 const SEAT = 250, ROWS = 9;                                    // gradas: distancia al centro y filas
 let crowd = [];
@@ -1572,16 +1670,66 @@ function dressField(root) {
       for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); uv[i * 2] = v.x / 144 + 0.5; uv[i * 2 + 1] = 0.5 - v.z / 144; }
       o.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     }
-    if (smooth && !floor && kind !== 'glass' && o.geometry.index) o.geometry = creased(o.geometry); else m.flatShading = true;
+    if (smooth && !floor && kind !== 'glass' && o.geometry.index) o.geometry = creased(o.geometry); else { m.flatShading = true; if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); }
     o.castShadow = !m.transparent && !floor; o.receiveShadow = true;
   });
   for (const t of ['red', 'blue']) vestirColmena(root.getObjectByName('hive_' + t), t);
   vestirArmazon(root);
 }
 // Sombra suave pegada al piso: asienta al robot incluso en calidad baja
-const blobMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: canvasTex(128, 128, (g, w) => { g.filter = 'blur(13px)'; g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(28, 28, w - 56, w - 56); }) });
+const blobMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: canvasTex(128, 128, (g, w) => { for (let i = 0; i < 26; i++) { const a = 15 + i; g.fillStyle = `rgba(0,0,0,${0.016 + 0.0022 * i})`; g.beginPath(); g.roundRect(a, a, w - 2 * a, w - 2 * a, 26 - i * 0.6); g.fill(); } }) });
 const blobGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 function blobFor(size) { const b = new THREE.Mesh(blobGeo, blobMat); b.scale.set(size * 1.75, 1, size * 1.75); b.position.y = 0.12; b.renderOrder = 1; return b; }
+
+// =====================================================================
+// Luz de campeonato (Media, Alta y Ultra). Baja y Mínima siguen con la luz simple. Solo es dibujo.
+// =====================================================================
+const conFocos = () => !/low|min/.test(cfg.gfx);
+const lampara = new THREE.SpotLight(0xfff4e2, 3.5, 0, 0.6, 0.75, 0);      // el grupo de focos principal: centro brillante y alrededores oscuros
+lampara.position.set(-62, 288, 84); lampara.target.position.set(0, 0, 0); scene.add(lampara, lampara.target);
+Object.assign(lampara.shadow.camera, { near: SOMBRA_N, far: SOMBRA_F }); lampara.shadow.focus = 0.68; lampara.shadow.bias = -0.00012; lampara.shadow.normalBias = 0.12;
+const contra = new THREE.SpotLight(0xa9c6ff, 0.85, 0, 0.62, 0.9, 0); contra.position.set(150, 250, -150); scene.add(contra, contra.target);   // recorta las siluetas por detrás
+const ganaLed = { value: 1 }; let ganaTira = 1;                                            // en Ultra, tiras, pantallas y focos pasan del blanco para que resplandezcan
+const pantallas = new Set(); arena.traverse(o => { if (o.material?.map && o.material.isMeshBasicMaterial) pantallas.add(o.material); });
+const luzBase = { k: 1, meta: 1, tinte: new THREE.Color(0xfff4e2), fase: '', t: 0, gana: null }, BLANCO = new THREE.Color(0xfff4e2), tiras = [], faros = [];
+arena.traverse(o => { if (o.material?.isMeshBasicMaterial && !o.material.map && o.geometry?.type === 'BoxGeometry') tiras.push({ m: o.material, c: o.material.color.clone() }); else if (o.geometry?.type === 'CircleGeometry') faros.push(o); });
+const faroColor = faros[0].material.color.clone();
+function luzGfx(g) {                                         // qué luces trabajan en cada calidad
+  const u = g === 'ultra'; ganaTira = u ? 2.6 : 1; ganaLed.value = u ? 1.9 : 1; for (const m of pantallas) m.color.setScalar(u ? 1.5 : 1); for (const t of tiras) t.m.color.copy(t.c).multiplyScalar(ganaTira); faros[0].material.color.copy(faroColor);
+  const f = conFocos(), n = g === 'ultra' ? 4096 : g === 'high' ? 2048 : 1024;
+  renderer.shadowMap.type = /high|ultra/.test(g) ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+  sun.visible = !f; lampara.visible = f; contra.visible = f && g !== 'med'; lampara.castShadow = f; fill.intensity = 0.35;
+  lampara.shadow.mapSize.set(n, n); lampara.shadow.radius = g === 'ultra' ? 30 : g === 'high' ? 22 : 2;             // en Alta y Ultra son muestras de penumbra
+  if (lampara.shadow.map) { lampara.shadow.map.dispose(); lampara.shadow.map = null; } manchas.visible = f;
+}
+// Sombra de contacto de cada pelota: se aprieta al acercarse al piso
+const manchas = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, opacity: 0.85, map: canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(0,0,0,.95)'); r.addColorStop(0.35, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); }) }), 80);
+manchas.frustumCulled = false; manchas.renderOrder = 1; manchas.count = 0; scene.add(manchas);
+const mMancha = new THREE.Matrix4();
+function ponManchas() {
+  let n = 0; if (manchas.visible) for (const e of els) {
+    if (!e.body || n >= 80 || !e.mesh.visible) continue; const p = e.mesh.position, h = p.y - e.r; if (h > 7 || Math.abs(p.x) > 71 || Math.abs(p.z) > 71) continue;
+    const s = e.r * 2.3 * (1 - Math.max(0, h) / 7); manchas.setMatrixAt(n++, mMancha.makeScale(s, 1, s).setPosition(p.x, 0.1, p.z));
+  }
+  manchas.count = n; if (n) manchas.instanceMatrix.needsUpdate = true;
+}
+// La luz sigue al partido: sube al arrancar, late en el final y termina con el color del ganador
+function luzPartido(dt) {
+  if (!conFocos() || !st) return; const L = luzBase, ph = st.phase, menu = ph === 'idle' || overlay.style.display !== 'none' && ph !== 'end';
+  if (ph !== L.fase) {
+    if ((ph === 'auto' || ph === 'record') && !st.free) L.k = 0.22;
+    if (ph === 'end') { const a = score('red', true).total, b = score('blue', true).total; L.gana = a === b ? null : a > b ? 'red' : 'blue'; } else L.gana = null;
+    L.fase = ph; L.t = 0;
+  }
+  L.t += dt; const fin = !menu && !st.free && endgame(), late = fin ? 0.5 + 0.5 * Math.sin(L.t * 4.2) : 0;
+  L.meta = menu ? 1 : ph === 'trans' ? 0.72 : ph === 'end' ? 0.8 : 1;
+  L.k += (L.meta - L.k) * (1 - Math.exp(-dt * 3.2));
+  const c = L.gana ? GANA[L.gana] : BLANCO; L.tinte.lerp(c, 1 - Math.exp(-dt * 2));
+  lampara.intensity = 3.5 * L.k; lampara.color.copy(L.tinte); contra.intensity = 0.85 * L.k + (L.gana ? 0.9 : 0); contra.color.copy(L.gana ? GANA2[L.gana] : CIELO);
+  for (const t of tiras) { t.m.color.copy(L.gana ? GANA2[L.gana] : t.c); if (fin) t.m.color.lerp(AMBAR, 0.55 * late); t.m.color.multiplyScalar(L.gana ? 0.8 + 0.5 * Math.abs(Math.sin(L.t * 2.4)) : 0.55 + 0.45 * L.k); t.m.color.multiplyScalar(ganaTira); }
+  faros[0].material.color.copy(faroColor).multiplyScalar(0.25 + 0.75 * L.k); if (L.gana) faros[0].material.color.lerp(GANA2[L.gana], 0.5);
+}
+const GANA = { red: new THREE.Color(0xffc9bf), blue: new THREE.Color(0xbfd2ff) }, GANA2 = { red: new THREE.Color(0xff3b30), blue: new THREE.Color(0x2f6bff) }, AMBAR = new THREE.Color(0xffa21a), CIELO = new THREE.Color(0xa9c6ff);
 
 applyGfx();
 
@@ -1612,6 +1760,20 @@ function geoLigera(g, escala, dentroDe) {                    // misma forma con 
   if (!g.boundingSphere) g.computeBoundingSphere(); o.boundingSphere = g.boundingSphere; g.addEventListener('dispose', () => o.dispose());
   return o;
 }
+function geoMedia(g, escala) {
+  const p = g.attributes.position, ix = g.index, n = ix ? ix.count : p.count, otros = Object.keys(g.attributes).filter(k => k !== 'position' && k !== 'normal'); if (!simplifica || n < 600 || g.morphAttributes.position) return g;
+  const de = new Map(), orig = [], X = [], I = new Uint32Array(n), e = 1e3 * escala, llave = i => { let s = ''; for (const k of otros) { const a = g.attributes[k]; for (let c = 0; c < a.itemSize; c++) s += ',' + a.getComponent(i, c).toFixed(2); } return s; };
+  for (let k = 0; k < n; k++) { const i = ix ? ix.getX(k) : k, x = p.getX(i), y = p.getY(i), z = p.getZ(i), q = Math.round(x * e) + ',' + Math.round(y * e) + ',' + Math.round(z * e) + llave(i); let j = de.get(q); if (j === undefined) { de.set(q, j = orig.length); orig.push(i); X.push(x * escala, y * escala, z * escala); } I[k] = j; }
+  let R; try { R = simplifica.simplify(I, new Float32Array(X), 3, Math.floor(n * 0.1 / 3) * 3, 0.07, ['ErrorAbsolute', 'Prune'])[0]; } catch { return g; } if (!R.length || R.length > n * 0.8) return g;
+  const m = R.length, F = new Float32Array(m), ady = Array.from({ length: orig.length }, () => []), N = new Float32Array(m * 3);
+  for (let k = 0; k < m; k += 3) { const a = R[k] * 3, b = R[k + 1] * 3, c = R[k + 2] * 3, u0 = X[b] - X[a], u1 = X[b + 1] - X[a + 1], u2 = X[b + 2] - X[a + 2], w0 = X[c] - X[a], w1 = X[c + 1] - X[a + 1], w2 = X[c + 2] - X[a + 2]; F[k] = u1 * w2 - u2 * w1; F[k + 1] = u2 * w0 - u0 * w2; F[k + 2] = u0 * w1 - u1 * w0; for (let h = 0; h < 3; h++) ady[R[k + h]].push(k); }
+  const L = k => Math.hypot(F[k], F[k + 1], F[k + 2]) || 1;
+  for (let i = 0; i < m; i++) { const f = i - i % 3, lf = L(f); let x = 0, y = 0, z = 0; for (const q of ady[R[i]]) if ((F[q] * F[f] + F[q + 1] * F[f + 1] + F[q + 2] * F[f + 2]) / lf / L(q) > 0.8) { x += F[q]; y += F[q + 1]; z += F[q + 2]; } const l = Math.hypot(x, y, z) || 1; N[i * 3] = x / l; N[i * 3 + 1] = y / l; N[i * 3 + 2] = z / l; }
+  const o = new THREE.BufferGeometry(), P = new Float32Array(m * 3); for (let i = 0; i < m; i++) { const v = orig[R[i]]; P[i * 3] = p.getX(v); P[i * 3 + 1] = p.getY(v); P[i * 3 + 2] = p.getZ(v); }
+  o.setAttribute('position', new THREE.BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+  for (const k of otros) { const a = g.attributes[k], A = new Float32Array(m * a.itemSize); for (let i = 0; i < m; i++) for (let c = 0; c < a.itemSize; c++) A[i * a.itemSize + c] = a.getComponent(orig[R[i]], c); o.setAttribute(k, new THREE.BufferAttribute(A, a.itemSize)); }
+  if (!g.boundingSphere) g.computeBoundingSphere(); o.boundingSphere = g.boundingSphere; g.addEventListener('dispose', () => o.dispose()); return o;
+}
 function pisoLigero(o) {                                     // el piso es una sola superficie plana con su textura
   const b = new THREE.Box3().setFromBufferAttribute(o.geometry.attributes.position).applyMatrix4(o.matrixWorld), y = b.max.y, g = new THREE.BufferGeometry(), x0 = b.min.x, x1 = b.max.x, z0 = b.min.z, z1 = b.max.z;
   const P = [x0, y, z0, x0, y, z1, x1, y, z1, x1, y, z0], U = []; for (let i = 0; i < 12; i += 3) U.push(P[i] / 144 + 0.5, 0.5 - P[i + 2] / 144);
@@ -1632,7 +1794,24 @@ function matLigero(m) {
 }
 {
   const cielo = new THREE.AmbientLight(0xffffff, 1.5), render = renderer.render.bind(renderer), E = [], esfera = new Map(), v = new THREE.Vector3(); let dentro = false;
+  const mallas = new WeakMap(), bola = new Map(), lotes = new Map();   // lotes: todas las pelotas iguales se dibujan de una vez
   renderer.render = (esc, cam) => {
+    if (tel && simplifica && !dentro && esc === scene && /low|med/.test(cfg.gfx)) {
+      dentro = true; E.length = 0; const ocultas = []; for (const l of lotes.values()) l.count = 0;
+      for (const e of els) {
+        const o = e.mesh, m = o?.material; if (!o || !o.visible || o.parent !== esc || o.children.length || !m?.isMeshStandardMaterial || o.geometry.type !== 'SphereGeometry') continue;
+        let l = lotes.get(m); if (!l) { l = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 11), m, 120); l.frustumCulled = false; l.castShadow = o.castShadow; l.receiveShadow = o.receiveShadow; l.userData.r = o.geometry.parameters.radius; lotes.set(m, l); esc.add(l); }
+        if (l.count >= 120 || l.userData.r !== 1 || o.geometry.parameters.radius !== 1) continue; o.updateMatrix(); l.setMatrixAt(l.count++, o.matrix); o.visible = false; ocultas.push(o);
+      }
+      for (const l of lotes.values()) { l.visible = l.count > 0; l.instanceMatrix.needsUpdate = true; }
+      esc.traverseVisible(o => {
+        if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.material?.isMeshStandardMaterial) return; const g = o.geometry; let G = g;
+        if (g.type === 'SphereGeometry' && g.parameters.widthSegments > 16 && g.parameters.phiLength > 6.2 && g.parameters.thetaLength > 3.1) { const r = g.parameters.radius; G = bola.get(r); if (!G) bola.set(r, G = new THREE.SphereGeometry(r, 16, 11)); }
+        else if (g.type === 'BufferGeometry') { G = mallas.get(g); if (!G) mallas.set(g, G = geoMedia(g, v.setFromMatrixScale(o.matrixWorld).x || 1)); }
+        if (G !== g) { E.push(o, g); o.geometry = G; }
+      });
+      try { render(esc, cam); } finally { for (let i = 0; i < E.length; i += 2) E[i].geometry = E[i + 1]; for (const o of ocultas) o.visible = true; for (const l of lotes.values()) l.visible = false; dentro = false; } return;
+    }
     if (cfg.gfx !== 'min' || dentro || !esc.isScene) { render(esc, cam); return; }
     dentro = true; E.length = 0; const aire = esc.fog, amb = esc.environment;
     esc.traverseVisible(o => {
@@ -1656,23 +1835,115 @@ const sinTarjeta = (() => { try { const gl = renderer.getContext(), x = gl.getEx
 function ponCalidad(q) { cfg.gfx = q; if (q === 'min') cfg.gfxMin = true; ritmo.f.length = 0; ritmo.salta = 3; $('gfx').value = q; saveCfg(); applyGfx(); }
 if (sinTarjeta && !cfg.gfxMin) { cfg.gfx = 'min'; cfg.gfxMin = true; saveCfg(); applyGfx(); }
 else if (!cfg.gfxMio && cfg.gfx !== 'min' && (navigator.hardwareConcurrency <= 2 || navigator.deviceMemory <= 2)) { cfg.gfx = 'low'; applyGfx(); }
-if (cfg.gfx === 'min') await traeSimplifica();
+if (cfg.gfx === 'min' || tel) await traeSimplifica();
 if (sinTarjeta) document.body.classList.add('sintarjeta');
+for (const [id, f] of [['avisoSi', () => ponCalidad('high')], ['avisoNo', () => {}]]) document.getElementById(id).onclick = () => { $('avisoU').hidden = true; f(); };
 function cuidaRitmo(jugando) {
   const now = performance.now(), d = now - ritmo.t; ritmo.t = now;
   if (document.hidden || d > 8000) { ritmo.f.length = 0; ritmo.salta = 3; return; }
+  if (cfg.gfx !== ritmo.q) { ritmo.q = cfg.gfx; ritmo.desde = now + 5000; }                 // al cambiar de calidad se preparan los materiales: eso no es ir lento
+  if (now < ritmo.desde) { ritmo.f.length = 0; return; }
   if (ritmo.salta > 0) { ritmo.salta--; return; }             // los primeros cuadros preparan materiales
-  ritmo.f.push(d); let s = 0; for (const x of ritmo.f) s += x; if (s < 3500 || ritmo.f.length < 4) return;
+  ritmo.f.push(d); let s = 0; for (const x of ritmo.f) s += x; if (s < (tel ? 1800 : 3500) || ritmo.f.length < 4) return;
   const ms = ritmo.f.sort((a, b) => a - b)[ritmo.f.length >> 1]; ritmo.f.length = 0;    // el cuadro típico: un tirón suelto no cuenta
+  if (tel && /low|med/.test(cfg.gfx)) {                        // en teléfonos primero se ajusta la nitidez; si no ayuda, la culpa no es de los pixeles (ahorro de batería) y se devuelve
+    const q = nitidez, tope = Math.min(2, devicePixelRatio), pon = r => { q.r = clamp(r, 0.8, tope); renderer.setPixelRatio(q.r); ritmo.salta = 3; };
+    if (q.antes) { const peor = ms > q.antes * 0.93, r = q.de; q.antes = 0; if (peor) { q.fijo = true; pon(r); return; } }
+    if (ms > 21 && q.r > 0.81 && !q.fijo) { q.antes = ms; q.de = q.r; q.techo = q.r - 0.05; pon(q.r * 0.84); return; }
+    if (ms < 17.6 && q.r < Math.min(tope, q.techo) - 0.05) { pon(q.r + 0.15); return; }
+  }
   if (cfg.gfx === 'min') {                                     // aquí se ajusta la resolución
     const r = clamp(ms > 60 ? ligero.res - 0.08 : ms < 30 ? ligero.res + 0.06 : ligero.res, 0.34, 0.75); if (Math.abs(r - ligero.res) > 0.01) { ligero.res = r; renderer.setPixelRatio(Math.min(1, devicePixelRatio) * r); ritmo.salta = 2; }
     return;
   }
+  if (cfg.gfx === 'ultra') { if (jugando && ms > 31 && !ritmo.visto) { ritmo.visto = true; $('avisoU').hidden = false; } return; }   // Ultra la elige la persona: se avisa, no se cambia sola
   if (ms > 75 && !cfg.gfxMin) { ponCalidad('min'); toast('Calidad mínima, para que vaya más fluido'); return; }
   if (cfg.gfxMio || cfg.gfx === 'low' || !jugando || ms < 31) return;
   ponCalidad(cfg.gfx === 'high' ? 'med' : 'low'); toast(`Calidad ${cfg.gfx === 'low' ? 'baja' : 'media'}, para que vaya más fluido`);
 }
 
+// =====================================================================
+// Ultra: la escena se dibuja en alta precisión y pasa por resplandor y desenfoque de movimiento; además, haces de luz en el aire
+// =====================================================================
+const haces = (() => {                                       // un cono por foco, con algo de humo que se mueve
+  const L = [], G = new THREE.ConeGeometry(1, 1, 28, 1, true).translate(0, -0.5, 0);
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false, uniforms: { uT: { value: 0 }, uC: { value: new THREE.Color() } },
+    vertexShader: 'varying vec3 vP, vN, vV; varying float vH; void main() { vH = -position.y; mat4 m = modelMatrix * instanceMatrix; vec4 p = m * vec4( position, 1.0 ); vP = p.xyz; vec3 c = mat3( m ) * vec3( sin( uv.x * 6.2832 ), 0.0, cos( uv.x * 6.2832 ) ); vN = c; vV = cameraPosition - p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
+    fragmentShader: `uniform float uT; uniform vec3 uC; varying vec3 vP, vN, vV; varying float vH;
+      float h( vec3 p ) { p = fract( p * 0.3183 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
+      float n( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mix( h( i ), h( i + vec3( 1, 0, 0 ) ), f.x ), mix( h( i + vec3( 0, 1, 0 ) ), h( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( h( i + vec3( 0, 0, 1 ) ), h( i + vec3( 1, 0, 1 ) ), f.x ), mix( h( i + vec3( 0, 1, 1 ) ), h( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }
+      void main() { float d = length( vV ), borde = pow( abs( dot( normalize( vN ), vV / d ) ) + 1e-4, 2.2 ), cae = pow( max( 1.0 - vH, 0.0 ), 1.7 ) * smoothstep( 0.0, 0.02, vH );
+        float humo = 0.55 + 0.6 * n( vP * 0.022 + vec3( uT * 0.12, -uT * 0.05, uT * 0.07 ) );
+        gl_FragColor = vec4( uC * borde * cae * humo * smoothstep( 25.0, 110.0, d ), 1.0 ); }` });
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), abajo = new THREE.Vector3(0, -1, 0), dir = new THREE.Vector3();
+  for (const s of [-1, 1]) for (const k of [0, 1]) for (const u of [-105, -35, 35, 105]) { const p = new THREE.Vector3(k ? u : s * 145, 268, k ? s * 145 : u); dir.set(p.x * -0.55, -262, p.z * -0.55); const l = dir.length() * 1.02; q.setFromUnitVectors(abajo, dir.normalize()); L.push(m4.clone().compose(p, q.clone(), new THREE.Vector3(34, l, 34))); }
+  const o = new THREE.InstancedMesh(G, mat, L.length); L.forEach((m, i) => o.setMatrixAt(i, m)); o.frustumCulled = false; o.renderOrder = 5; o.visible = false; scene.add(o); return o;
+})();
+const ultra = (() => {
+  const esc = new THREE.Scene(), ojo = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  const quad = new THREE.Mesh(tri); quad.frustumCulled = false; esc.add(quad);
+  const V = 'varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4( position.xy, 0.0, 1.0 ); }', mat = (u, f) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: V, fragmentShader: 'varying vec2 vUv;\n' + f, depthTest: false, depthWrite: false, toneMapped: false });
+  const t = () => ({ value: null }), NB = 8, NR = 4;
+  // baja a la mitad con 13 muestras (la primera vez se queda solo con lo que brilla de verdad) y sube sumando
+  const baja = mat({ tex: t(), px: { value: new THREE.Vector2() }, corte: { value: 0 } }, `uniform sampler2D tex; uniform vec2 px; uniform float corte; vec3 s( float x, float y ) { return min( texture2D( tex, vUv + px * vec2( x, y ) ).rgb, vec3( 8.0 ) ); }
+    void main() { vec3 c = s( 0., 0. ) * 0.125 + ( s( -2., 2. ) + s( 2., 2. ) + s( -2., -2. ) + s( 2., -2. ) ) * 0.03125 + ( s( 0., 2. ) + s( -2., 0. ) + s( 2., 0. ) + s( 0., -2. ) ) * 0.0625 + ( s( -1., 1. ) + s( 1., 1. ) + s( -1., -1. ) + s( 1., -1. ) ) * 0.125;
+      if ( corte > 0.0 ) { float b = max( c.r, max( c.g, c.b ) ), k = clamp( b - corte + 0.25, 0.0, 0.5 ); c *= max( k * k * 2.0, b - corte ) / max( b, 1e-4 ); } gl_FragColor = vec4( c, 1.0 ); }`);
+  const sube = mat({ tex: t(), px: { value: new THREE.Vector2() } }, `uniform sampler2D tex; uniform vec2 px; vec3 s( float x, float y ) { return texture2D( tex, vUv + px * vec2( x, y ) ).rgb; }
+    void main() { gl_FragColor = vec4( ( s( 0., 0. ) * 4.0 + ( s( 1., 0. ) + s( -1., 0. ) + s( 0., 1. ) + s( 0., -1. ) ) * 2.0 + s( 1., 1. ) + s( -1., 1. ) + s( 1., -1. ) + s( -1., -1. ) ) / 16.0, 1.0 ); }`);
+  sube.blending = THREE.AdditiveBlending; sube.transparent = true;
+  // movimiento: dónde estaba cada punto hace un instante, por la cámara, por los robots o por las pelotas rápidas
+  const mov = mat({ tex: t(), prof: t(), uInv: { value: new THREE.Matrix4() }, uAntes: { value: new THREE.Matrix4() }, uR: { value: Array.from({ length: NR }, () => new THREE.Matrix4()) }, uRa: { value: Array.from({ length: NR }, () => new THREE.Matrix4()) }, uRt: { value: new Array(NR).fill(0) }, nR: { value: 0 }, uB: { value: Array.from({ length: NB }, () => new THREE.Vector4()) }, uBd: { value: new Array(NB).fill(0) }, uBr: { value: new Array(NB).fill(0) }, nB: { value: 0 }, asp: { value: 1 } }, `
+    uniform sampler2D tex; uniform highp sampler2D prof; uniform mat4 uInv, uAntes, uR[ ${NR} ], uRa[ ${NR} ]; uniform float uRt[ ${NR} ], uBd[ ${NB} ], uBr[ ${NB} ], asp; uniform vec4 uB[ ${NB} ]; uniform int nR, nB;
+    void main() {
+      float z = texture2D( prof, vUv ).r; vec4 w = uInv * vec4( vec3( vUv, z ) * 2.0 - 1.0, 1.0 ); w /= w.w; vec4 p = vec4( w.xyz, 1.0 );
+      for ( int i = 0; i < ${NR}; i ++ ) { if ( i >= nR ) break; vec3 l = ( uR[ i ] * vec4( w.xyz, 1.0 ) ).xyz; if ( abs( l.x ) < uRt[ i ] && abs( l.z ) < uRt[ i ] && l.y > 0.5 && l.y < 22.0 ) p = uRa[ i ] * vec4( l, 1.0 ); }
+      vec4 a = uAntes * p; vec2 v = vUv - ( a.xy / a.w * 0.5 + 0.5 );
+      vec2 e = vec2( asp, 1.0 );
+      for ( int i = 0; i < ${NB}; i ++ ) { if ( i >= nB ) break; vec2 A = uB[ i ].xy * e, B = uB[ i ].zw * e, d = B - A, q = vUv * e - A; float k = clamp( dot( q, d ) / max( dot( d, d ), 1e-8 ), 0.0, 1.0 ); if ( length( q - d * k ) < uBr[ i ] && z > uBd[ i ] ) v = uB[ i ].xy - uB[ i ].zw; }
+      float l = length( v * e ); if ( l < 0.0012 ) { gl_FragColor = texture2D( tex, vUv ); return; } v *= min( 1.0, 0.03 / l );
+      float r = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) - 0.5; vec3 c = vec3( 0.0 );
+      for ( int i = 0; i < 9; i ++ ) c += min( texture2D( tex, clamp( vUv + v * ( ( float( i ) + r ) / 8.0 - 0.5 ), 0.001, 0.999 ) ).rgb, vec3( 8.0 ) ); gl_FragColor = vec4( c / 9.0, 1.0 ); }`);
+  const fin = mat({ tex: t(), luz: t(), fuerza: { value: 0 }, expo: { value: 1 } }, `uniform sampler2D tex, luz; uniform float fuerza, expo;
+    vec3 tono( vec3 color ) { color *= expo; float x = min( color.r, min( color.g, color.b ) ), o = x < 0.08 ? x - 6.25 * x * x : 0.04; color -= o; float p = max( color.r, max( color.g, color.b ) ); if ( p < 0.76 ) return color; float d = 0.24, q = 1.0 - d * d / ( p + d - 0.76 ); color *= q / p; return mix( color, vec3( q ), 1.0 - 1.0 / ( 0.15 * ( p - q ) + 1.0 ) ); }
+    void main() { vec3 c = texture2D( tex, vUv ).rgb; if ( fuerza > 0.0 ) c += texture2D( luz, vUv ).rgb * fuerza; gl_FragColor = vec4( max( tono( c ), 0.0 ), 1.0 );
+      #include <colorspace_fragment>
+      gl_FragColor.rgb += ( fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) - 0.5 ) / 255.0; }`);   // un grano mínimo evita franjas en lo oscuro
+  let R = null; const tam = new THREE.Vector2(), rt = (w, h, o = {}) => new THREE.WebGLRenderTarget(Math.max(1, w), Math.max(1, h), { type: THREE.HalfFloatType, depthBuffer: false, ...o });
+  const pasa = (m, a) => { quad.material = m; renderer.setRenderTarget(a); renderer.render(esc, ojo); };
+  function soltar() { if (R) { for (const x of [R.esc, R.mov, ...R.b]) x.dispose(); R.esc.depthTexture?.dispose(); R = null; } }
+  function prepara() {
+    renderer.getDrawingBufferSize(tam); if (R && R.w === tam.x && R.h === tam.y) return; soltar(); const w = tam.x, h = tam.y;
+    R = { w, h, esc: rt(w, h, { depthBuffer: true, samples: 4, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) }), mov: rt(w, h), b: [1, 2, 3, 4, 5, 6].map(i => rt(w >> i, h >> i)) };
+  }
+  const antes = { m: new THREE.Matrix4(), cam: null, t: 0 }, VP = new THREE.Matrix4(), m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4(), vA = new THREE.Vector3(), vB = new THREE.Vector3(), OBT = 1 / 75;   // cuánto tiempo "queda abierto" el lente
+  function movimiento(cam) {
+    const U = mov.uniforms, now = performance.now(), dt = (now - antes.t) / 1000, corte = antes.cam !== cam || dt > 0.15 || dt <= 0; VP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); U.uInv.value.copy(VP).invert(); U.asp.value = cam.aspect;
+    // la cámara de antes, llevada al tiempo del lente
+    if (corte) U.uAntes.value.copy(VP); else { const k = Math.min(1, OBT / dt), a = antes.m.elements, b = VP.elements, o = U.uAntes.value.elements; for (let i = 0; i < 16; i++) o[i] = b[i] + (a[i] - b[i]) * k; }
+    antes.m.copy(VP); antes.cam = cam; antes.t = now; let n = 0; const quieta = paused || !RUNNING.includes(st?.phase);
+    if (!quieta) for (const r of active()) { if (n >= NR || !r.mesh?.visible) continue; const lv = r.body.linvel(), w = r.body.angvel().y; if (Math.hypot(lv.x, lv.z) < 0.15 && Math.abs(w) < 0.3) continue; r.mesh.updateMatrixWorld(); U.uR.value[n].copy(r.mesh.matrixWorld).invert(); U.uRa.value[n].copy(m1.makeRotationY(r.mesh.rotation.y - w * OBT)).setPosition(r.mesh.position.x - lv.x / IN * OBT, 0, r.mesh.position.z - lv.z / IN * OBT); U.uRt.value[n++] = r.design.half + 3.5; }
+    U.nR.value = n; let k = 0;
+    if (!quieta) for (const e of els) { if (k >= NB) break; if (!e.body) continue; const v = e.body.linvel(), q = v.x * v.x + v.y * v.y + v.z * v.z; if (q < 4) continue;   // más de 2 m/s
+      vA.copy(e.mesh.position); const d = vB.copy(vA).sub(cam.position).length(); if (d < 6) continue; const cerca = vB.copy(cam.position).sub(vA).multiplyScalar(e.r * 1.3 / d).add(vA).applyMatrix4(VP).z * 0.5 + 0.5; vB.set(vA.x - v.x / IN * OBT, vA.y - v.y / IN * OBT, vA.z - v.z / IN * OBT).applyMatrix4(U.uAntes.value); vA.applyMatrix4(VP); if (vA.z > 1 || vB.z > 1) continue;
+      U.uB.value[k].set(vA.x * 0.5 + 0.5, vA.y * 0.5 + 0.5, vB.x * 0.5 + 0.5, vB.y * 0.5 + 0.5); U.uBr.value[k] = e.r * 1.05 / d / Math.tan(cam.fov * Math.PI / 360) / 2; U.uBd.value[k++] = cerca; }
+    U.nB.value = k;
+  }
+  // vistas: [[cámara, x, y, ancho, alto]] en puntos de pantalla; con dos vistas (pantalla dividida) no hay desenfoque ni haces
+  function dibuja(vistas) {
+    prepara(); const pr = renderer.getPixelRatio(), solo = vistas.length === 1, sh = renderer.shadowMap.autoUpdate; haces.visible = !!cfg.fxHaces && solo; haces.material.uniforms.uT.value = performance.now() / 1000 % 1000; haces.material.uniforms.uC.value.copy(luzBase.tinte).multiplyScalar(0.13 * luzBase.k);
+    const T = R.esc; T.scissorTest = !solo; renderer.setRenderTarget(T);
+    vistas.forEach(([cam, x, y, w, h], i) => { if (solo) { T.viewport.set(0, 0, R.w, R.h); T.scissor.set(0, 0, R.w, R.h); } else { T.viewport.set(x * pr, y * pr, w * pr, h * pr); T.scissor.copy(T.viewport); } renderer.setRenderTarget(T); renderer.shadowMap.autoUpdate = sh && i === 0; renderer.render(scene, cam); });
+    renderer.shadowMap.autoUpdate = false; haces.visible = false; let img = T.texture;
+    if (cfg.fxMov && solo) { movimiento(vistas[0][0]); mov.uniforms.tex.value = img; mov.uniforms.prof.value = T.depthTexture; pasa(mov, R.mov); img = R.mov.texture; }
+    if (cfg.fxBrillo) {
+      let o = img, ow = R.w, oh = R.h; R.b.forEach((b, i) => { baja.uniforms.tex.value = o; baja.uniforms.px.value.set(1 / ow, 1 / oh); baja.uniforms.corte.value = i ? 0 : 1.45; pasa(baja, b); o = b.texture; ow = b.width; oh = b.height; });
+      const ac = renderer.autoClear; renderer.autoClear = false; for (let i = R.b.length - 1; i > 0; i--) { sube.uniforms.tex.value = R.b[i].texture; sube.uniforms.px.value.set(1 / R.b[i].width, 1 / R.b[i].height); pasa(sube, R.b[i - 1]); } renderer.autoClear = ac;
+    }
+    fin.uniforms.tex.value = img; fin.uniforms.luz.value = R.b[0].texture; fin.uniforms.fuerza.value = cfg.fxBrillo ? 0.3 : 0; fin.uniforms.expo.value = renderer.toneMappingExposure; pasa(fin, null); renderer.shadowMap.autoUpdate = sh;
+  }
+  return { dibuja, soltar };
+})();
+const pinta = (cam) => { if (cfg.gfx === 'ultra') ultra.dibuja([[cam]]); else renderer.render(scene, cam); };
 const VIEWS = {
   driver:     { pos: [-112, 60, 0],  target: [0, 14, 0] },     // ojos del piloto detrás de la pared roja
   driverHigh: { pos: [-175, 90, 0],  target: [0, 30, 0] },     // se ve toda la cancha y la colmena queda debajo del marcador
@@ -1908,20 +2179,20 @@ function numberMat(num, team) {                                                 
 function robotParts(d, lk, L, team) {
   const H = d.half, q = (1 + H / HALF) / 2, inn = mouthHalf(d), MB = mouthBack(d), zi = inn + 0.14, zo = H - 0.1, hw = Math.min(5, zi - 0.35), tank = d.drive === 'tank';
   const A = ALLY[team], c1 = L.a, c2 = L.b, AL = '#c6cbd1', BK = '#1a1b1f', ST = '#9aa0a7', GO = '#f2a900', kit = lk === 'kit', mix = lk === 'mix', panel = lk === 'panel', elite = !kit && !mix;
-  const S = new Build(), T = new Build(), B = new Build(), F = new Build(), R = new Build(), G = new Build(), U = new Build(), V = new Build(), plates = [], two = f => { f(1); f(-1); };
+  const S = new Build(), T = new Build(), B = new Build(), F = new Build(), R = new Build(), G = new Build(), U = new Build(), V = new Build(), D = new Build(), plates = [], two = f => { f(1); f(-1); };
   const rx = rollerX(d), zA = Math.min(zo, d.intakeW / 2 + 0.5), x0 = 0.1 - H, turn = s => s > 0 ? 0 : PI;
   const arrows = (x, y, rz, c) => { for (const o of [0, 1]) S.add(flat([[1.3 - o, 0], [-o, -1.8], [-0.55 - o, -1.8], [0.65 - o, 0], [-0.55 - o, 1.8], [-o, 1.8]], 0.05, [], 0), 'panel', c, at(x, y, 0, 'z', rz)); };   // marcan dónde está el frente
 
   // ---- ruedas y motores ----
   const wx = tank ? [3 - H, 0, H - 3] : [2.5 - H, H - 3], W = [], wheels = [], wb = new Build();
-  if (tank) { rhino(wb, 1.98, 1.1, 0, kit ? GO : elite ? c2 : '#3b3f45'); wb.add(rod(0.42, 1.3, 6), 'metal', AL); W.push(wb.done('plastic').plastic); }
+  if (tank) { if (orugaDe(d)) wb.add(ext(disc(1.72), 1.1, [0, 1, 2, 3, 4].map(i => circ(1.05 * Math.cos(i * PI * 0.4), 1.05 * Math.sin(i * PI * 0.4), 0.36)), 0.04), 'metal', '#70777f').add(gear(1.78, 22, 0.3, 1.3, 0.12), 'metal', '#9aa0a7'); else rhino(wb, 1.98, 1.1, 0, kit ? GO : elite ? c2 : '#3b3f45'); wb.add(rod(0.42, 1.3, 6), 'metal', AL); W.push(wb.done('plastic').plastic); }
   else if (esVivo(d)) for (const m of [1, -1]) { const b = new Build().part('mec', at(0, 0, 0, 's', [0.975, 0.975, 0.98 * m]), kit || mix ? {} : { [GO]: c2 }); two(s => b.add(gear(0.7, 18, 0.5, 0, 0.09), 'plastic', '#b9bec4', at(0, 0, s * 0.83)).add(rod(0.3, 0.16, 6), 'plastic', '#3c4046', at(0, 0, s * 1.14))); W.push(b.done('plastic').plastic); }
   else for (const m of [1, -1]) W.push(new Build().part('mec', at(0, 0, 0, 's', [0.975, 0.975, 0.98 * m]), lk === 'truss' || (!kit && ['speedster', 'compact'].includes(d.key)) ? { [GO]: c2 } : {}).done('plastic').plastic);
   for (const x of wx) two(s => wheels.push({ x, z: s * (H - 1.1), g: tank ? 0 : +(x * s > 0), mec: tank ? 0 : Math.sign(x * s) }));
   for (const x of [2.5 - H, MB - 1.6]) two(s => S.part('motor', at(x, 2, s * (zi - 2.5), 'y', -s * PI / 2)));
   two(s => {
     const z = s * (zi + 0.28);
-    if (tank) S.add(strap(wx[0], 2, wx[1], 2, 0.75, 0.2), 'rubber', BK, at(0, 0, z)).add(strap(wx[1], 2, wx[2], 2, 0.75, 0.2), 'rubber', BK, at(0, 0, z));
+    if (tank && !esVivo(d)) S.add(strap(wx[0], 2, wx[1], 2, 0.75, 0.2), 'rubber', BK, at(0, 0, z)).add(strap(wx[1], 2, wx[2], 2, 0.75, 0.2), 'rubber', BK, at(0, 0, z));
     else if (!esVivo(d)) S.add(strap(MB - 1.6, 2, H - 3, 2, 0.62, 0.2), 'rubber', BK, at(0, 0, z));
   });
 
@@ -1963,8 +2234,9 @@ function robotParts(d, lk, L, team) {
   const screws = (pts, s) => { for (const [x, y] of pts) S.add(rod(0.13, 0.06, 6), 'metal', '#3c4046', at(x, y, s * (zo + 0.1))); };
   const clearDeck = y => S.add(flat(rect(0.7 - H, MB + 1.5, -hw, hw), 0.12, d.turret ? [circ(-1, 0, 3.6 * q)] : [], 0), 'clear', tint, at(0, y, 0));
   const numW = Math.min(6.6, H * 0.74), hx = -0.32 * H;
-  const body = !d.custom && !(d.key === 'turret' && !mix && !panel) && BODIES[d.key];
-  if (body) body({ S, T, two, d, H, q, MB, zi, zo, hw, x0, wx, rx, zA, A, c1, c2, AL, BK, ST, GO, kit, mix, panel, elite, tint, board, screws, clearDeck, arrows, turn, numW });
+  const abierta = d.custom && !tank && H === HALF && (mix || panel);   // los del taller de 18 in con mecanum usan la carrocería abierta
+  const body = abierta ? BODIES.turret : !d.custom && !(d.key === 'turret' && !mix && !panel) && BODIES[d.key];
+  if (body) body({ S, T, D, two, d, H, q, MB, zi, zo, hw, x0, wx, rx, zA, A, c1, c2, AL, BK, ST, GO, kit, mix, panel, elite, tint, board, screws, clearDeck, arrows, turn, numW });
   else if (kit) {
     two(s => {
       S.add(bx(2 * H - 0.6, 1.89, 1.6), 'chan', AL, at(-0.2, 5.15, s * (H - 1.1)));                               // canal sobre las ruedas
@@ -1992,7 +2264,7 @@ function robotParts(d, lk, L, team) {
     const light = tank ? [(3 - H) / 2, (H - 3) / 2] : [MB - 5.4, MB - 2.6, MB + 0.2], gray = '#aeb4bb';
     two(s => {
       S.add(ext(rect(x0, H - 0.5, 0.75, 5.7, 0.5), 0.16, [...wx.map(x => circ(x, 2, 0.42)), ...light.map(x => circ(x, 3.2, 1)), ...wx.map(x => circ(x, 4.95, 0.3))]), 'metal', gray, at(0, 0, s * zo));
-      S.add(ext(rect(x0 + 0.2, MB + 3.4, 0.8, 12, 0.4), 0.12, light.map(x => circ(x, 3.4, 0.9))), 'metal', '#8f959c', at(0, 0, s * zi));
+      S.add(ext(rect(x0 + 0.2, MB + 3.4, 0.8, 12, 0.4), 0.12, [...light.map(x => circ(x, 3.4, 0.9)), rect(-0.3 * H, MB + 0.8, 6.8, 11.2, 0.5)]), 'metal', '#8f959c', at(0, 0, s * zi));
       S.add(ext([[x0 + 0.1, 5.5], [H - 1.4, 5.5], [H - 1.6, 8.2], [MB + 2.6, 12.2], [x0 + 0.1, 12.2]], 0.1, [], 0), 'clear', tint, at(0, 0, s * zo));
       S.add(bx(2 * H - 1.3, 0.9, 0.1), 'panel', A, at(-0.25, 6.15, s * (zo + 0.1)));
       for (const x of [x0 + 0.55, MB + 2.3]) S.add(bx(0.8, 6.5, zo - zi), 'plastic', c2, at(x, 8.95, s * (zo + zi) / 2));                      // esquinas impresas
@@ -2008,11 +2280,12 @@ function robotParts(d, lk, L, team) {
     S.add(bx(0.14, 0.8, zi * 2), 'panel', A, at(x0, 6.6, 0)).add(bx(1.1, 2.4, zi * 2 - 0.2), 'metal', gray, at(1 - H, 4.6, 0));
     S.add(sheet([[MB + 1.5, 12.3], [MB + 3.2, 11.7], [H - 1.9, 10.2]], 0.12, zi * 2), 'panel', c1); arrows(MB + 2.1, 12.28, -0.34, c2);
   } else {
+    const VT = [[0.16 * H, 5.8], [H - 3.1, 5.8], [H - 3.9, 8.2], [MB + 1.7, 10.9], [0.16 * H, 10.9]];   // ventana
     const side = [[x0, 1.2], [x0, 0.75, x0 + 0.45, 0.75], [H - 1.2, 0.75], [H - 1.2, 2.4], [H + 0.55, 3.2], [H + 0.8, 3.4, H + 0.8, 4.4], [H + 0.75, 5.6], [H - 1.6, 12.2, MB + 1.7, 12.2], [x0 + 0.6, 12.2], [x0, 12.2, x0, 11.6]];
     two(s => {
       if (panel) {
-        S.add(ext(side, 0.18, [...wx.map(x => circ(x, 2, 0.36)), circ(rx, 4.5, 0.22)]), 'panel', c1, at(0, 0, s * zo));
-        S.add(ext(rect(x0 + 0.1, MB + 3.6, 0.8, 12.1, 0.3), 0.16), 'panel', c1, at(0, 0, s * zi));
+        S.add(ext(side, 0.18, [...wx.map(x => circ(x, 2, 1.05)), circ(rx, 4.5, 0.22), redondo(VT, 0.4)]), 'panel', c1, at(0, 0, s * zo)).add(ext(redondo(VT, 0.35), 0.07, [], 0), 'clear', tint, at(0, 0, s * (zo - 0.1)));
+        S.add(ext(rect(x0 + 0.1, MB + 3.6, 0.8, 12.1, 0.3), 0.16, [rect(0.1 * H, MB + 2.6, 5.6, 11.2, 0.5)]), 'panel', c1, at(0, 0, s * zi));
         S.add(bx(2 * H - 2, 0.85, 0.06), 'panel', A, at(-0.5, 4.6, s * (zo + 0.11))).add(bx(2 * H - 2, 0.16, 0.06), 'panel', c2, at(-0.5, 3.9, s * (zo + 0.11)));
         screws([[x0 + 0.5, 11.7], [x0 + 0.5, 6.8], [x0 + 0.5, 1.3], [-1, 11.7], [-1, 1.3], [MB + 1, 11.7], [H - 1.7, 1.3], [H - 3.4, 8.4], [wx.at(-1), 3.2]], s);
         S.add(rod(0.42, 0.16, 12), 'plastic', c2, at(rx, 4.5, s * (zo + 0.12)));
@@ -2106,7 +2379,7 @@ function robotParts(d, lk, L, team) {
   const pg = new THREE.BufferGeometry(), at3 = { position: [], normal: [], uv: [] };
   for (const [g, m] of plates) { const t = g.toNonIndexed().applyMatrix4(m); for (const k in at3) at3[k].push(...t.attributes[k].array); }
   for (const k in at3) pg.setAttribute(k, new THREE.Float32BufferAttribute(at3[k], k === 'uv' ? 2 : 3));
-  return { sets: { S, T, B, F, R, G, U, V }, W, wheels, plates: pg, q, fx, fy, gx, gy, ax, lift, led: head ? head.led : kit ? null : panel ? [-2.95, 6] : mix ? [-1.3, 4.6] : [-2.2, 5.3] };
+  return { sets: { S, T, B, F, R, G, U, V, ...(d.key === 'sorter' ? { D } : {}) }, W, wheels, plates: pg, q, fx, fy, gx, gy, ax, lift, led: head ? head.led : kit ? null : panel ? [-2.95, 6] : mix ? [-1.3, 4.6] : [-2.2, 5.3] };
 }
 
 const robotCache = new Map(), ledGeo = new THREE.BoxGeometry(0.4, 0.34, 3.9);
@@ -2116,11 +2389,11 @@ function robotModel(dk, lk, L, team) {
   const key = modelKey(dk, lk, L, team); let p = robotCache.get(key);
   const vivo = esVivo(DESIGNS[dk]);
   if (!p) {
-    p = robotParts(DESIGNS[dk], lk, L, team); if (vivo) canalesLed(p.sets.S, lk, DESIGNS[dk].half, mouthBack(DESIGNS[dk]), DESIGNS[dk].half - 0.1, 0.1 - DESIGNS[dk].half);
+    p = robotParts(DESIGNS[dk], lk, L, team); if (vivo) canalesLed(p.sets.S, DESIGNS[dk], lk);
     for (const k in p.sets) p.sets[k] = p.sets[k].done();
     if (vivo) {
       const solido = s => Object.entries(s).filter(([f]) => f !== 'clear' && f !== 'glow').map(([, g]) => g), mats = ao => Object.fromEntries(Object.keys(BASE_VIVA).map(f => [f, matVivo(f, ao)]));
-      p.vivas = piezasVivas(DESIGNS[dk], lk); p.ao = [campoAO(solido(p.sets.S), true), campoAO(solido(p.sets.T))]; p.mats = mats(); p.matS = mats(p.ao[0]); p.matT = mats(p.ao[1]);
+      p.vivas = piezasVivas(DESIGNS[dk], lk); p.ao = []; p.mats = mats(); p.matS = mats(() => p.ao[0] ||= campoAO(solido(p.sets.S), true)); p.matT = mats(() => p.ao[1] ||= campoAO(solido(p.sets.T)));
     }
   }
   robotCache.delete(key); robotCache.set(key, p);             // el usado más reciente queda al final
@@ -2135,11 +2408,11 @@ function robotModel(dk, lk, L, team) {
   const turret = put(X.T, sus, -1, 13.5); turret.scale.setScalar(p.q);
   const barrel = put(X.B, turret, p.fx, p.fy), fly = put(X.F, turret, p.fx, p.fy), roller = put(X.R, sus, rollerX(DESIGNS[dk]), ROLLER.y), feed = put(X.G, sus, p.gx, p.gy);
   const wheels = p.wheels.map(w => { const o = mesh(p.W[w.g], vivo ? p.mats.liso : FIN.plastic, root); o.position.set(w.x, 2, w.z); return { o, ...w }; });
-  let arm = null, tray = null, led = null;
+  let arm = null, tray = null, led = null; const tambor = X.D ? put(X.D, sus, -0.15, 0) : null;
   if (p.lift) { arm = put(X.U, sus); tray = put(X.V, arm, p.ax, 14.3); tray.rotation.z = -1.45; }
   if (p.led) { led = mesh(ledGeo, new THREE.MeshBasicMaterial({ color: 0x3a3f46, toneMapped: false }), turret, false); led.position.set(p.led[0], p.led[1], 0); }
   barrel.rotation.z = 0.95;
-  const M = { key, root, turret, barrel, fly, roller, feed, wheels, arm, tray, led }; M.vivo = vivo ? montarVivo(p, M, root, sus, team) : null;
+  const M = { key, root, turret, barrel, fly, roller, feed, wheels, arm, tray, led, tambor }; M.vivo = vivo ? montarVivo(p, M, root, sus, team) : null;
   M.soltar = () => { led?.material.dispose(); M.vivo?.soltar(); }; return M;
 }
 function trimRobots() {                                       // borra los modelos que ya nadie usa
@@ -2147,7 +2420,7 @@ function trimRobots() {                                       // borra los model
     if (robotCache.size <= 14) break;
     if (robots.some(r => r.modelKey === k)) continue;
     robotCache.delete(k); for (const s of Object.values(p.sets)) for (const g of Object.values(s)) g.dispose(); for (const g of [...p.W, p.plates]) g.dispose();
-    if (p.vivas) { for (const g of Object.values(p.vivas).flat()) g.dispose?.(); for (const a of p.ao) a.tex.dispose(); for (const m of [p.mats, p.matS, p.matT].flatMap(Object.values)) m.dispose(); }
+    if (p.vivas) { for (const g of Object.values(p.vivas).flat()) g.dispose?.(); for (const a of p.ao) a?.tex.dispose(); for (const m of [p.mats, p.matS, p.matT].flatMap(Object.values)) m.dispose(); }
   }
 }
 
@@ -2267,14 +2540,14 @@ const BODIES = {
   },
 
   // Tambor: un revólver redondo de policarbonato que separa NECTAR de POLLEN, sobre un chasis bajo de puntas redondas
-  sorter({ S, two, H, MB, zi, zo, x0, wx, rx, zA, A, c1, c2, AL, kit, elite, mix, board, numW, turn, tint, screws, hw }) {
+  sorter({ S, D, two, H, MB, zi, zo, x0, wx, rx, zA, A, c1, c2, AL, kit, elite, mix, board, numW, turn, tint, screws, hw }) {
     const R = zo - 0.15, cx = x0 + R, f = kit ? 'metal' : 'panel', cc = kit ? AL : c1, rc = kit ? '#f2a900' : c2;
     S.add(new THREE.CylinderGeometry(R, R, 5.4, 44, 1, true), 'clear', tint, at(cx, 9.35, 0));
     for (const y of [6.55, 12.15]) S.add(aro(R - 0.75, R + 0.12, 0.34), 'plastic', rc, at(cx, y, 0));
     S.add(aro(R - 0.1, R + 0.15, 0.12), 'panel', A, at(cx, 11.85, 0));
-    S.add(gear(R + 0.02, 84, 0.3, R - 0.9, 0.22).rotateX(PI / 2), kit ? 'metal' : 'plastic', '#2a2d32', at(cx, 6.2, 0));
+    D.add(gear(R + 0.02, 84, 0.3, R - 0.9, 0.22).rotateX(PI / 2), kit ? 'metal' : 'plastic', '#2a2d32', at(0, 6.2, 0));   // D: lo que gira
     for (let i = 0; i < 6; i++) {                              // paletas del revólver
-      const a = (i + 0.5) * PI / 3, r = (5.1 + R - 0.3) / 2; S.add(bx(R - 5.4, 4.9, 0.16), 'plastic', i % 2 ? rc : kit ? '#dfe3e6' : c1, at(cx + r * Math.cos(a), 9.3, -r * Math.sin(a), 'y', a));
+      const a = (i + 0.5) * PI / 3, r = (5.1 + R - 0.3) / 2; D.add(bx(R - 5.4, 4.9, 0.16), 'plastic', i % 2 ? rc : kit ? '#dfe3e6' : c1, at(r * Math.cos(a), 9.3, -r * Math.sin(a), 'y', a));
       S.add(rod(0.16, 5.4, 8).rotateX(PI / 2), 'metal', AL, at(cx + (R - 0.35) * Math.cos(a + PI / 6), 9.35, -(R - 0.35) * Math.sin(a + PI / 6)));
     }
     two(s => {
@@ -2290,14 +2563,9 @@ const BODIES = {
 
   // Blindado: orugas, planchas gruesas inclinadas con remaches y parachoques de goma
   tank4({ S, two, H, MB, zi, zo, x0, wx, rx, zA, A, c1, c2, AL, kit, mix, elite, board, numW, turn, arrows, clearDeck, hw }) {
-    const hull = kit ? '#8d949c' : '#3d434a', f = kit ? 'metal' : 'plastic', a = wx[0], b = wx[2], n = 15, per = 2 * (b - a) + 2 * PI * 1.86, zt = (zi + zo) / 2 + 0.12, wt = zo - zi - 0.1;
+    const hull = kit ? '#8d949c' : '#3d434a', f = kit ? 'metal' : 'plastic', a = wx[0], b = wx[2], zt = (zi + zo) / 2 + 0.12, wt = zo - zi - 0.1;
     two(s => {
-      S.add(strap(a, 2, b, 2, 1.88, wt), 'rubber', '#1c1d20', at(0, 0, s * zt));
-      for (let i = 0; i < n * 2; i++) {                        // tacos de la oruga
-        let u = i / (n * 2) * per, x, y, r; const L = b - a, Q = PI * 1.86;
-        if (u < L) { x = a + u; y = 0.12; r = 0; } else if (u < L + Q) { const k = (u - L) / 1.86 - PI / 2; x = b + 1.9 * Math.cos(k); y = 2 + 1.9 * Math.sin(k); r = k + PI / 2; } else if (u < 2 * L + Q) { x = b - (u - L - Q); y = 3.9; r = 0; } else { const k = (u - 2 * L - Q) / 1.86 + PI / 2; x = a + 1.9 * Math.cos(k); y = 2 + 1.9 * Math.sin(k); r = k + PI / 2; }
-        S.add(bx(0.42, 0.2, wt + 0.06), 'rubber', '#2b2d31', at(x, y, s * zt, 'z', r));
-      }
+      S.add(strap(a, 2, b, 2, 1.8, wt - 0.5), 'rubber', '#1c1d20', at(0, 0, s * zt));
       S.add(ext(rect(a - 0.6, b + 0.6, 1.15, 2.95, 0.9), 0.16, wx.map(x => circ(x, 2, 0.62))), 'metal', hull, at(0, 0, s * (zo - 0.02)));
       S.add(loft([[x0, zi - 0.1], [H - 1.1, zi - 0.1], [H - 1.1, zo], [x0, zo]], 4.25, [[x0, zi - 0.1], [H - 1.4, zi - 0.1], [H - 1.4, zo], [x0, zo]], 5.6), f, hull, at(0, 0, 0, 's', [1, 1, s]));
       S.add(loft([[x0, zi - 1.9], [H - 1.4, zi - 1.9], [H - 1.4, zo], [x0, zo]], 5.6, [[x0 + 2.1, zi - 2], [MB + 1.9, zi - 2], [MB + 1.9, zi - 1], [x0 + 2.1, zi - 1]], 12.2), f, kit ? hull : c1, at(0, 0, 0, 's', [1, 1, s]));
@@ -2311,17 +2579,23 @@ const BODIES = {
     S.add(sheet([[x0 + 2.2, 12.1], [x0 + 0.1, 5.7], [x0 + 0.1, 2.2]], 0.26, zi * 2), f, kit ? hull : c1).add(bx(0.7, 1.3, zi * 2 + 1.6), 'rubber', A, at(x0 + 0.25, 4.6, 0));
     S.add(sheet([[MB + 1.7, 12.3], [MB + 3.4, 11.9], [H - 1, 8.2]], 0.26, zi * 2), f, kit ? hull : c1);
     for (let i = -2; i <= 2; i++) S.add(bx(1.5, 0.14, 0.5), 'rubber', '#15161a', at(MB + 4.3, 10.55, i * 1.6, 'z', -0.9));                           // rejilla
+    const ta = Math.atan2(2.1, 6.4); for (let i = 0; i < 4; i++) S.add(bx(0.5, 0.16, 5.2), 'metal', '#22252a', at(x0 + 0.22 + i * 0.16, 6.3 + i * 0.5, 0, 'z', -ta - 0.6));   // persianas de atrás
+    for (const [y, z] of [[6.2, zi - 0.7], [11.5, zi - 0.7], [8.8, zi - 0.7]]) two(s => S.add(rod(0.22, 0.16, 8), 'metal', '#22252a', at(x0 + 0.02 + (y - 5.7) * Math.tan(ta), y, s * z, 'y', -PI / 2)));
     clearDeck(12.2); two(s => { S.add(rod(0.18, 1.6, 8), 'metal', '#22252a', at(x0 + 1, 10.4, s * 4.2)).add(wire([[x0 + 0.95, 8.2, s * 3], [x0 - 0.02, 8.5, s * 3], [x0 - 0.02, 8.5, s * 1.6], [x0 + 0.95, 8.2, s * 1.6]], 0.13), 'metal', AL); });
     board(numW * 0.8, at(x0 + 0.95, 9.6, 0, 'z', 0.3, 'y', -PI / 2));
   },
 
   // Fórmula: cuña baja de fibra de carbono, tomas de aire y alerón trasero
   speedster({ S, two, H, MB, zi, zo, x0, wx, rx, zA, A, c1, c2, AL, kit, mix, elite, board, numW, turn, hw, tint }) {
+    const V = [[x0 + 1.5, 6.15], [-2.35, 6.15], [-3.45, 7.75], [x0 + 1.5, 7.75]], perno = (x, y, z) => S.add(rod(0.17, 0.08, 10), 'metal', '#8d949c', at(x, y, z)).add(rod(0.1, 0.12, 6), 'metal', '#2f3338', at(x, y, z + Math.sign(z) * 0.02));   // V: ventana del costado
     const cb = kit ? ['chan', AL] : ['carbon', '#ffffff'], piel = kit ? ['metal', '#b9c0c7'] : ['panel', c1];
     two(s => {
-      S.add(ext(faldon(x0 + 0.3, H - 0.4, 0.9, wx, 2.35, [[H + 0.5, 1.6], [H + 0.6, 3.4], [H - 1.4, 5.1], [2.2, 6.1], [-1.6, 7.6, -3.4, 10.6], [-4.2, 12.2, x0 + 2, 12.2], [x0 + 0.3, 12.2], [x0 + 0.3, 10]]), 0.18), ...piel, at(0, 0, s * zo));
-      S.add(ext([[x0 + 0.6, 5.1], [1.2, 5.1], [-1.4, 6.2, -3.6, 9.6], [-4.4, 11.4], [x0 + 0.6, 11.4]], 0.1, [], 0), ...cb, at(0, 0, s * (zo + 0.1)));
-      S.add(ext(rect(x0 + 0.1, MB + 3.4, 0.8, 12, 0.3), 0.14, [circ(-2.4, 3.2, 1.1), circ(0.6, 3.2, 1.1)]), ...cb, at(0, 0, s * zi));
+      S.add(ext(faldon(x0 + 0.3, H - 0.4, 0.9, wx, 2.35, [[H + 0.5, 1.6], [H + 0.6, 3.4], [H - 1.4, 5.1], [2.2, 6.1], [-1.6, 7.6, -3.4, 10.6], [-4.2, 12.2, x0 + 2, 12.2], [x0 + 0.3, 12.2], [x0 + 0.3, 10]]), 0.18, [redondo(V, 0.35)]), ...piel, at(0, 0, s * zo));
+      S.add(ext([[x0 + 0.6, 5.1], [1.2, 5.1], [-1.4, 6.2, -3.6, 9.6], [-4.4, 11.4], [x0 + 0.6, 11.4]], 0.1, [redondo(V, 0.35)], 0), ...cb, at(0, 0, s * (zo + 0.1)));
+      S.add(ext(redondo(V, 0.3), 0.07, [], 0), 'clear', tint, at(0, 0, s * (zo - 0.06))); for (const [x, y] of [[x0 + 1, 5.8], [x0 + 1, 11], [-4.8, 11], [-1.9, 5.8], [-3.9, 1.7], [3.5, 1.7], [H - 2.6, 5.15]]) perno(x, y, s * (zo + (y > 5.5 ? 0.18 : 0.12)));
+      S.add(bx(3.4, 1.1, 0.8), 'plastic', '#22242a', at(x0 + 3.3, 6.9, s * (zi + 0.55))).add(bx(0.7, 1.12, 0.82), 'panel', c2, at(x0 + 3.3, 6.9, s * (zi + 0.55)));
+      ['#c4241b', '#15161a', '#d9a514'].forEach((c, i) => S.add(wire([[x0 + 5, 7.2 - i * 0.3, s * (zi + 0.5)], [-2.6, 6.9 - i * 0.2, s * (zi + 0.9)], [-1.2, 5.6 - i * 0.15, s * (zi + 0.7)], [0.6, 3.6 - i * 0.2, s * (zi + 0.5)]], 0.07), 'rubber', c));
+      S.add(ext(rect(x0 + 0.1, MB + 3.4, 0.8, 12, 0.3), 0.14, [circ(-2.4, 3.2, 1.1), circ(0.6, 3.2, 1.1), rect(-2.4, 1.9, 6, 11, 0.6)]), ...cb, at(0, 0, s * zi));
       S.add(ext([[2.4, 4.25], [H - 2, 4.15], [H - 2, 4.4], [2.4, 4.62]], 0.08, [], 0), kit ? 'panel' : 'glow', A, at(0, 0, s * (zo + 0.12))).add(ext([[2.2, 5.35], [H - 1.9, 4.6], [H - 2.2, 4.95], [2.2, 5.85]], 0.07, [], 0), 'panel', c2, at(0, 0, s * (zo + 0.12)));
       S.add(sheet([[x0 + 1, 12.1], [-4.1, 12.1], [-3.3, 10.5], [-1.5, 7.6], [1.6, 6.2]], 0.12, zo - zi + 0.1), ...piel, at(0, 0, s * (zo + zi) / 2));
       S.add(bx(3.2, 0.1, zo - zi), ...cb, at(H - 4.6, 5.7, s * (zo + zi) / 2, 'z', -0.2));
@@ -2331,7 +2605,7 @@ const BODIES = {
       board(numW * 0.84, at(x0 + 4, 8.4 + 1.2, s * (zo + 0.22), 'y', turn(s)));
     });
     S.add(ext([[-1.3, -0.12], [1.2, 0.16], [1.3, 0.3], [0, 0.36], [-1.3, 0.1]], zi * 2 - 0.9, [], 0), ...cb, at(x0 + 1.4, 15.6, 0, 'z', 0.22)).add(bx(0.16, 0.34, zi * 2 - 1), 'panel', A, at(x0 + 0.12, 15.75, 0));
-    S.add(flat(rect(x0 + 0.6, MB + 1.6, -hw, hw), 0.12, [circ(-1, 0, 3.6)], 0), 'clear', tint, at(0, 12.2, 0)).add(bx(0.14, 7.2, zi * 2), ...piel, at(x0 + 0.35, 8.5, 0)).add(bx(0.1, 0.35, zi * 2 - 0.6), kit ? 'panel' : 'glow', A, at(x0 + 0.22, 5.4, 0));
+    S.add(flat(rect(x0 + 0.6, MB + 1.6, -hw, hw), 0.12, [circ(-1, 0, 3.6)], 0), 'clear', tint, at(0, 12.2, 0)).add(ext(rect(-zi, zi, 4.9, 12.1, 0.5), 0.14, hexes(0.5 - zi, zi - 0.5, 5.7, 7.5, 0.42, 0.2), 0.02), ...piel, at(x0 + 0.35, 0, 0, 'y', PI / 2)).add(bx(0.1, 0.35, zi * 2 - 0.6), kit ? 'panel' : 'glow', A, at(x0 + 0.22, 5.4, 0));
     for (let i = -3; i <= 3; i++) S.add(bx(1.2, 1.5, 0.12), ...cb, at(x0 + 0.6, 1.8, i * 1.7));                       // difusor
     S.add(sheet([[MB + 1.4, 12.2], [MB + 3.2, 11.3], [H - 1.6, 8.9]], 0.12, zi * 2 - 0.2), ...piel); two(s => S.add(bx(5, 0.05, 0.7), 'panel', c2, at(MB + 3.7, 10.95, s * 1, 'z', -0.5)));
     board(numW * 0.8, at(x0 + 0.24, 9.2, 0, 'y', -PI / 2));
@@ -2343,10 +2617,9 @@ const BODIES = {
     two(s => {
       const hx = hexes(x0 + 0.7, H - 2.2, 5.1, 11.9, 0.62).filter(p => p.every(([x, y]) => x < H - 1.6 - Math.max(0, y - 7.2) * 0.72 && !(Math.abs(x + 2.1) < 3.1 && Math.abs(y - 8.6) < 1.75)));
       S.add(ext(faldon(x0 + 0.1, H - 0.5, 0.8, wx, 2.3, [[H + 0.5, 2], [H + 0.5, 4.6], [H - 0.4, 6.6], [MB + 2.6, 11.6], [MB + 2.2, 12.3, MB + 1.2, 12.3], [x0 + 1.5, 12.3], [x0, 12.3, x0, 10.8], [x0, 2]]), 0.24, hx), f, m, at(0, 0, s * zo));
-      S.add(ext(rect(x0 + 0.3, MB + 3.2, 0.8, 12, 0.5), 0.12), 'panel', fondo, at(0, 0, s * zi));
+      S.add(ext(rect(x0 + 0.3, MB + 3.2, 0.8, 12, 0.5), 0.12, [rect(-4.9, 1.6, 5.2, 11.2, 0.6)]), 'panel', fondo, at(0, 0, s * zi));   // por el panal se ven las bandas y las pelotas
       S.add(flat(rect(x0 + 0.2, MB + 1.6, hw - 0.1, zo, 0.4), 0.2), f, m, at(0, 12.25, 0, 's', [1, 1, s]));
       for (const x of wx) S.add(sector(2.3, 2.62, 0.06 * PI, 0.94 * PI, 0.5), 'rubber', '#1c1d20', at(x, 2, s * (zo + 0.04)));
-      S.add(bx(2 * H - 5.4, 0.22, 0.08), kit ? 'panel' : 'glow', A, at(-0.4, 4.72, s * (zo + 0.14)));
       board(numW * 0.98, at(-2.1, 8.6, s * (zo + 0.17), 'y', turn(s)));
       S.add(ext([[H - 3.4, 6.4], [rx + 0.6, 5.3], [rx + 0.6, 3.9], [rx - 0.5, 3.8], [H - 3.4, 4.6]], 0.16, [circ(rx, 4.5, 0.22)]), 'panel', fondo, at(0, 0, s * (zA - 0.15))).add(rod(0.5, 0.22, 6), 'plastic', m, at(rx, 4.5, s * (zA + 0.02)));
     });
@@ -2382,10 +2655,10 @@ const ROLLERS = {
   },
 };
 // =====================================================================
-// Robot "vivo" (etapa 1 de gráficos, primero el de torreta): acabados con grano real, luz ambiente que no entra
+// Robot "vivo" (etapa 1 de gráficos): acabados con grano real, luz ambiente que no entra
 // donde no debe, bandas y poleas que giran, chasis que se inclina y tiras de LED. Solo es dibujo: la física no cambia.
 // =====================================================================
-const esVivo = d => !!d && !d.custom && d.key === 'turret';
+const esVivo = d => !!d;
 
 // ---- acabados: el grano sale de la posición en la pieza, sin texturas que descargar ----
 const GRANO = `
@@ -2403,16 +2676,18 @@ const VETA = {                                               // cambia aspereza,
     'float ly = vObj.y * 15.0; normal = normalize( normal + vArr * sin( ly * 6.2832 ) * 0.085 * lejos( ly ) * ( 1.0 - abs( vNob.y ) ) );'],   // capas de impresión 3D
   rubber: ['float go = vN( vObj * 7.0 ) * 0.6 + vN( vObj * 21.0 ) * 0.4; roughnessFactor = clamp( 0.72 + go * 0.3, 0.0, 1.0 ); diffuseColor.rgb *= 0.75 + 0.5 * go;', ''],
 };
-VETA.chan = VETA.metal; VETA.liso = ['float gl = vN( vObj * 6.0 ); roughnessFactor = clamp( roughnessFactor + ( gl - 0.5 ) * 0.25, 0.2, 1.0 ); diffuseColor.rgb *= 0.88 + 0.16 * gl;', ''];
+VETA.chan = VETA.metal; VETA.carbon = VETA.panel; VETA.liso = ['float gl = vN( vObj * 6.0 ); roughnessFactor = clamp( roughnessFactor + ( gl - 0.5 ) * 0.25, 0.2, 1.0 ); diffuseColor.rgb *= 0.88 + 0.16 * gl;', ''];
 const BASE_VIVA = {
   metal: () => std({ metalness: 0.92, roughness: 0.36, envMapIntensity: 2.2 }), chan: () => std({ metalness: 0.88, roughness: 0.4, map: gridTex, envMapIntensity: 2 }),
   panel: () => new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.5, clearcoat: 0.65, clearcoatRoughness: 0.16 }),
+  carbon: () => new THREE.MeshPhysicalMaterial({ vertexColors: true, map: carbonTex, metalness: 0.3, roughness: 0.42, clearcoat: 0.9, clearcoatRoughness: 0.1 }),
   plastic: () => std({ roughness: 0.52 }), liso: () => std({ roughness: 0.6 }), rubber: () => std({ roughness: 0.9, envMapIntensity: 0.7 }),
 };
-function matVivo(f, ao) {
+function matVivo(f, pideAo) {
   const m = BASE_VIVA[f](), [v1, v2] = VETA[f];
   m.onBeforeCompile = s => {
     if (/low|min/.test(cfg.gfx)) return;
+    const ao = pideAo?.();                                    // se calcula la primera vez que hace falta; en Baja y Mínima, nunca
     if (ao) Object.assign(s.uniforms, { tAO: { value: ao.tex }, aoO: { value: ao.o }, aoS: { value: ao.s } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj; varying vec3 vNob; varying vec3 vArr;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position; vNob = normal; vArr = normalize( normalMatrix * vec3( 0.0, 1.0, 0.0 ) );');
@@ -2426,13 +2701,13 @@ function matVivo(f, ao) {
         clearcoatSpecularIndirect *= smoothstep( 0.1, 0.9, oc );
       #endif`);
   };
-  m.customProgramCacheKey = () => `vivo${f}${ao ? 1 : 0}${/low|min/.test(cfg.gfx) ? 0 : 1}`;
+  m.customProgramCacheKey = () => `vivo${f}${pideAo ? 1 : 0}${/low|min/.test(cfg.gfx) ? 0 : 1}`;
   return m;
 }
 // Cuánta luz ambiente llega a cada rincón: el robot se pasa a cubitos y desde cada uno se mira en 26 direcciones. Se calcula una vez por modelo
 const DIRS26 = []; for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) if (x || y || z) DIRS26.push([x, y, z, Math.hypot(x, y, z)]);
 function campoAO(geos, piso) {
-  const c = 0.55, box = new THREE.Box3(); for (const g of geos) { g.computeBoundingBox(); box.union(g.boundingBox); } box.expandByScalar(1.7); if (piso) box.min.y = -0.3;
+  const c = 0.65, box = new THREE.Box3(); for (const g of geos) { g.computeBoundingBox(); box.union(g.boundingBox); } box.expandByScalar(1.7); if (piso) box.min.y = -0.3;
   const o = box.min, d = box.getSize(new THREE.Vector3()), nx = Math.ceil(d.x / c), ny = Math.ceil(d.y / c), nz = Math.ceil(d.z / c), N = nx * ny * nz, sol = new Uint8Array(N), luz = new Float32Array(N), out = new Uint8Array(N);
   const id = (x, y, z) => x + nx * (y + ny * z);
   for (const g of geos) {
@@ -2476,7 +2751,7 @@ function costado(H, wx, r, top) {                           // el costado termin
   const s = new THREE.Shape(), q = 0.96, a = Math.asin(1.2 / r), c = r * Math.cos(a), x0 = 0.1 - H; s.moveTo(x0, 2 + r * Math.sin(q)); s.lineTo(wx[0] - r * Math.cos(q), 2 + r * Math.sin(q));
   s.absarc(wx[0], 2, r, PI - q, -a, true); s.lineTo(wx[1] - c, 0.8); s.absarc(wx[1], 2, r, PI + a, -a, true); for (const p of top) p.length > 2 ? s.quadraticCurveTo(...p) : s.lineTo(...p); s.closePath(); return s;
 }
-BODIES.turret = ({ S, two, H, MB, zi, zo, x0, wx, rx, zA, A, c1, c2, AL, mix, board, numW, turn, tint, clearDeck, arrows, hw }) => {
+BODIES.turret = ({ S, two, H, MB, zi, zo, x0, wx, rx, zA, A, c1, c2, AL, mix, board, numW, turn, tint, clearDeck, arrows, hw, d }) => {
   const V = [[-2, 8.5], [-0.6, 5.8], [4.2, 5.8], [5.3, 7.5], [2.7, 11.25], [-0.6, 11.25]], crece = k => V.map(([x, y]) => { const a = x - 1.7, b = y - 8.5, l = Math.hypot(a, b); return [x + a / l * k * 1.15, y + b / l * k * 1.15]; });
   const W2 = [[x0 + 0.75, 6.4], [-2.3, 6.4], [-2.3, 11.3], [x0 + 0.75, 11.3]], slot = rect(-3.75, 3.2, 1.35, 3.95, 0.6), gris = '#b4bac1';
   const top = [[H + 0.5, 1.7], [H + 0.75, 3.4], [H + 0.65, 5.2], [H - 1.5, 9.9, MB + 2.4, 12.2], [x0 + 0.9, 12.2], [x0, 12.2, x0, 11.3]];
@@ -2512,7 +2787,7 @@ BODIES.turret = ({ S, two, H, MB, zi, zo, x0, wx, rx, zA, A, c1, c2, AL, mix, bo
   S.add(ext(redondo([[-zi, 5.4], [zi, 5.4], [zi, 12.1], [-zi, 12.1]], 0.5), 0.18, hexes(0.7 - zi, zi - 0.6, 5.7, 7.7, 0.4, 0.2), 0.03), mix ? 'plastic' : 'panel', mix ? c2 : c1, at(x0 + 0.1, 0, 0, 'y', PI / 2));
   S.add(bx(0.06, 0.5, zi * 2 - 1), 'panel', A, at(x0 - 0.03, 11.7, 0)); board(numW * 0.8, at(x0 - 0.06, 9.7, 0, 'y', -PI / 2));
   S.add(bx(1.1, 2.6, zi * 2 - 0.2), 'chan', AL, at(1 - H, 3.4, 0)).add(bx(0.5, 0.9, 0.7), 'plastic', '#17181b', at(0.2 - H, 4.2, 3.4)).add(bx(0.16, 0.45, 0.4), 'plastic', '#e3221b', at(-0.1 - H, 4.25, 3.4));
-  S.add(ext(disc(4.28), 0.3, [circ(0, 0, 4)], 0).rotateX(PI / 2), 'rubber', '#0b0c0e', at(-1, 12.42, 0));
+  if (d.turret) S.add(ext(disc(4.28), 0.3, [circ(0, 0, 4)], 0).rotateX(PI / 2), 'rubber', '#0b0c0e', at(-1, 12.42, 0));
   S.add(wire([[x0 + 0.1, 11.9, -2.4], [x0 - 0.5, 12.9, -2.2], [x0 - 0.5, 13, 2.2], [x0 + 0.1, 11.9, 2.4]], 0.2), 'rubber', '#1c1d20');
   // batería al centro, con correas
   const bat = at(-3.4, 4.2, 0); S.add(bx(1.8, 1.8, 6.4), 'plastic', '#1f2126', bat).add(bx(1.84, 1.84, 2.6), 'panel', '#e9ecef', bat); two(s => S.add(bx(1.9, 1.9, 0.45), 'rubber', '#e06a1b', at(-3.4, 4.2, s * 2.3)));
@@ -2539,10 +2814,10 @@ function vuelta(x0, y0, x1, y1, r) {                         // contorno de una 
 
 // ---- LED: una sola malla con las tiras de estado, las de carga y el resplandor en el piso ----
 const LED_V = 'attribute float tipo; varying vec2 vU; varying float vT; void main() { vU = uv; vT = tipo; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }';
-const LED_F = `uniform float uT, uFill, uModo, uFlash, uN; uniform vec3 uAl; uniform vec3 uB[ 4 ]; varying vec2 vU; varying float vT;
+const LED_F = `uniform float uGana, uT, uFill, uModo, uFlash, uN; uniform vec3 uAl; uniform vec3 uB[ 4 ]; varying vec2 vU; varying float vT;
 void main() {
   vec3 amb = vec3( 1.0, 0.5, 0.06 ), ver = vec3( 0.12, 1.0, 0.28 ), medio = uModo < 0.5 ? uAl * 0.75 : uModo < 1.5 ? mix( uAl * 0.3, amb, uFill ) : ver; medio = mix( medio, vec3( 1.5 ), uFlash );
-  if ( vT > 1.5 ) { vec2 q = abs( vU ); float d = length( max( q - vec2( 0.34 ), 0.0 ) ); gl_FragColor = vec4( medio * pow( max( 0.0, 1.0 - d / 0.62 ), 2.4 ) * 0.2, 1.0 );
+  if ( vT > 1.5 ) { vec2 q = abs( vU ); float d = length( max( q - vec2( 0.34 ), 0.0 ) ); gl_FragColor = vec4( medio * pow( max( 0.0, 1.0 - d / 0.62 ), 2.4 ) * ( uGana > 1.0 ? 0.5 : 0.2 ), 1.0 );
     #include <colorspace_fragment>
     return; }
   vec3 c;
@@ -2552,53 +2827,86 @@ void main() {
   else c = ver;
   c = mix( c, vec3( 1.6 ), uFlash * ( vT > 0.5 ? 0.3 : 1.0 ) );
   float px = vU.x * 34.0, pd = 1.0 - smoothstep( 0.3, 0.9, fwidth( px ) ); c *= mix( 0.8, 0.45 + 0.9 * exp( -pow( ( fract( px ) - 0.5 ) * 4.0, 2.0 ) ), pd );
-  gl_FragColor = vec4( c * 1.25, 1.0 );
+  gl_FragColor = vec4( uGana * c * 1.25, 1.0 );
   #include <colorspace_fragment>
 }`;
-// Dónde va cada tira según cómo está construido el robot: [desde x, hasta x, y, z, tipo]; tipo 0 = estado, 1 = carga
-const tirasLed = (lk, H, MB, zo, x0) => lk === 'kit' ? [[-7.8, 7.4, 4.5, H - 0.3, 0], [-7.8, 7.4, 5.84, H - 0.3, 1]] : lk === 'truss' ? [[-7.6, 5.6, 1.04, zo + 0.09, 0], [x0 + 0.4, H - 1.8, 5.3, zo + 0.09, 1]] : [[-3.8, 3.4, 1.02, zo + 0.1, 0], [x0 + 0.1, MB + 1.2, 12.02, zo + 0.1, 1]];
-function canalesLed(S, lk, H, MB, zo, x0) {                   // el perfil negro que las sostiene
-  for (const [a, b, y, z] of tirasLed(lk, H, MB, zo, x0)) for (const s of [1, -1]) S.add(bx(b - a + 0.2, 0.44, 0.12), 'rubber', '#0b0c0e', at((a + b) / 2, y, s * (z + 0.03)));
-  if (lk !== 'kit') S.add(bx(0.1, 0.46, 11.2), 'rubber', '#0b0c0e', at(x0 - 0.08, 4.98, 0));
+// Dónde van las luces según la carrocería. t: tiras de los costados [desde x, hasta x, y, z, tipo]; tipo 0 = estado, 1 = carga.
+// atras: tira de estado trasera [x, y, medio ancho]; aro: tira redonda [x, radio, y, tipo]
+function lucesDe(d, lk) {
+  const H = d.half, MB = mouthBack(d), zi = mouthHalf(d) + 0.14, zo = H - 0.1, x0 = 0.1 - H, q = (1 + H / HALF) / 2, aro = d.turret ? [[-1, 4.14 * q, 12.6, 0]] : [], P = d.custom ? '' : d.key, at0 = Math.min(5.4, zi - 0.2);
+  if (P === 'fixed') return { t: [[-3.6, 3.2, 4.85, zi + 0.08, 0], [0.8 - H, MB + 1, 12, zi + 0.27, 1]], atras: [0.6 - H, 5.4, zi - 1.2], aro };
+  if (P === 'starter') return { t: [[0.6 - H, H - 0.8, 4.73, zo + 0.13, 0], [x0 + 0.5, MB + 2.9, 12.2, zo + 0.12, 1]], atras: [x0 - 0.02, 4.4, at0], aro };
+  if (P === 'sorter') { const R = zo - 0.15; return { t: [[2.2 - H, H - 3, 5.1, zo + 0.14, 0]], atras: null, aro: [[x0 + R, R + 0.3, 12.15, 1], [x0 + R, R + 0.3, 6.55, 0]], pared: true }; }
+  if (P === 'tank4') return { t: [[1 - H, H - 1.8, 5.52, zo + 0.02, 0], [1 - H, H - 1.8, 4.9, zo + 0.13, 1]], atras: [x0 - 0.1, 4.6, zi], aro };
+  if (P === 'speedster') return { t: [[-3.8, 3.4, 1.15, zo + 0.09, 0], [x0 + 0.8, 0.6, 5.45, zo + 0.15, 1]], atras: [x0 + 0.17, 5.4, zi - 0.4], aro };
+  if (P === 'compact') return { t: [[-4.7, 3.9, 4.8, zo + 0.14, 0], [x0 + 1.6, MB + 1.2, 11.98, zo + 0.12, 1]], atras: [x0 - 0.08, 5.8, zi - 0.6], aro };
+  const at1 = [x0 - 0.04, 4.98, at0];
+  if (lk === 'kit') return { t: [[1.2 - H, H - 1.6, 4.5, H - 0.3, 0], [1.2 - H, H - 1.6, 5.84, H - 0.3, 1]], atras: null, aro };
+  if (lk === 'truss') return { t: [[1.4 - H, H - 3.4, 1.04, zo + 0.09, 0], [x0 + 0.4, H - 1.8, 5.3, zo + 0.09, 1]], atras: at1, aro };
+  return { t: [[5.2 - H, H - 5.6, 1.02, zo + 0.1, 0], [x0 + 0.1, MB + 1.2, 12.02, zo + 0.1, 1]], atras: at1, aro };
 }
-function geoLed(lk, H, MB, zo, x0) {
-  const p = [], u = [], t = [], Q = (a, b, c, d, k, uv = [[0, 0], [1, 0], [1, 1], [0, 1]]) => { for (const i of [0, 1, 2, 0, 2, 3]) { p.push(...[a, b, c, d][i]); u.push(...uv[i]); t.push(k); } };
-  for (const [a, b, y, z, k] of tirasLed(lk, H, MB, zo, x0)) for (const s of [1, -1]) { const w = s * (z + 0.11); Q([a, y - 0.15, w], [b, y - 0.15, w], [b, y + 0.15, w], [a, y + 0.15, w], k); }
-  if (lk !== 'kit') Q([x0 - 0.16, 5.12, -5.4], [x0 - 0.16, 5.12, 5.4], [x0 - 0.16, 4.84, 5.4], [x0 - 0.16, 4.84, -5.4], 0);
-  for (let i = 0; i < 48; i++) { const A = i / 48 * 2 * PI, B = (i + 1) / 48 * 2 * PI, R = 4.14, f = (r, y, w) => [-1 + r * Math.cos(w), y, r * Math.sin(w)]; Q(f(R + 0.1, 12.6, A), f(R + 0.1, 12.6, B), f(R - 0.1, 12.62, B), f(R - 0.1, 12.62, A), 0, [[i / 48, 0], [(i + 1) / 48, 0], [(i + 1) / 48, 1], [i / 48, 1]]); }
-  Q([-17, 0.2, 17], [17, 0.2, 17], [17, 0.2, -17], [-17, 0.2, -17], 2, [[-1, -1], [1, -1], [1, 1], [-1, 1]]);
+function canalesLed(S, d, lk) {                              // el perfil negro que las sostiene
+  const L = lucesDe(d, lk), neg = '#0b0c0e';
+  for (const [a, b, y, z] of L.t) for (const s of [1, -1]) S.add(bx(b - a + 0.2, 0.44, 0.12), 'rubber', neg, at((a + b) / 2, y, s * (z + 0.03)));
+  if (L.atras) S.add(bx(0.1, 0.46, L.atras[2] * 2 + 0.2), 'rubber', neg, at(L.atras[0] - 0.04, L.atras[1], 0));
+  if (L.pared) for (const [x, r, y] of L.aro) S.add(new THREE.CylinderGeometry(r - 0.02, r - 0.02, 0.44, 48, 1, true), 'rubber', neg, at(x, y, 0));
+  else if (d.key !== 'turret' || d.custom) for (const [x, r, y] of L.aro) S.add(ext(disc(r + 0.14), 0.2, [circ(0, 0, r - 0.14)], 0).rotateX(PI / 2), 'rubber', neg, at(x, y - 0.13, 0));
+}
+function geoLed(d, lk) {
+  const p = [], u = [], t = [], L = lucesDe(d, lk), Q = (a, b, c, e, k, uv = [[0, 0], [1, 0], [1, 1], [0, 1]]) => { for (const i of [0, 1, 2, 0, 2, 3]) { p.push(...[a, b, c, e][i]); u.push(...uv[i]); t.push(k); } };
+  for (const [a, b, y, z, k] of L.t) for (const s of [1, -1]) { const w = s * (z + 0.11); Q([a, y - 0.15, w], [b, y - 0.15, w], [b, y + 0.15, w], [a, y + 0.15, w], k); }
+  if (L.atras) { const [x, y, w] = L.atras, X = x - 0.12; Q([X, y + 0.14, -w], [X, y + 0.14, w], [X, y - 0.14, w], [X, y - 0.14, -w], 0); }
+  for (const [x, R, y, k] of L.aro) for (let i = 0; i < 48; i++) {
+    const A = i / 48 * 2 * PI, B = (i + 1) / 48 * 2 * PI, f = (r, yy, w) => [x + r * Math.cos(w), yy, r * Math.sin(w)], uv = [[i / 48, 0], [(i + 1) / 48, 0], [(i + 1) / 48, 1], [i / 48, 1]];
+    L.pared ? Q(f(R, y - 0.15, A), f(R, y - 0.15, B), f(R, y + 0.15, B), f(R, y + 0.15, A), k, uv) : Q(f(R + 0.1, y, A), f(R + 0.1, y, B), f(R - 0.1, y + 0.02, B), f(R - 0.1, y + 0.02, A), k, uv);
+  }
+  const g0 = d.half / HALF * 17; Q([-g0, 0.2, g0], [g0, 0.2, g0], [g0, 0.2, -g0], [-g0, 0.2, -g0], 2, [[-1, -1], [1, -1], [1, 1], [-1, 1]]);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('tipo', new THREE.Float32BufferAttribute(t, 1)); return g;
 }
 const COLOR_LED = { pollen: [1, 0.72, 0.04], red: [1, 0.07, 0.04], blue: [0.06, 0.25, 1] };
 
+// Orugas (solo el blindado): tacos que recorren la banda
+const orugaDe = d => !d.custom && d.key === 'tank4', R_ORU = 1.9, N_ORU = 30;
+function enOruga(L, u) {                                     // posición y giro a lo largo de la oruga, empezando por abajo
+  const Q = PI * R_ORU, P = 2 * (L + Q); u = ((u % P) + P) % P; const h = L / 2;
+  if (u < L) return [u - h, 2 - R_ORU, 0];
+  if (u < L + Q) { const k = (u - L) / R_ORU - PI / 2; return [h + R_ORU * Math.cos(k), 2 + R_ORU * Math.sin(k), k + PI / 2]; }
+  if (u < 2 * L + Q) return [h - (u - L - Q), 2 + R_ORU, PI];
+  const k = (u - 2 * L - Q) / R_ORU + PI / 2; return [R_ORU * Math.cos(k) - h, 2 + R_ORU * Math.sin(k), k + PI / 2];
+}
 // Piezas móviles de un modelo: las mallas se comparten entre robots iguales
 function piezasVivas(d, lk) {
-  const H = d.half, MB = mouthBack(d), zi = mouthHalf(d) + 0.14, zo = H - 0.1, x0 = 0.1 - H, rx = rollerX(d), gx = MB + 2.1, gy = 9.05, mx = MB - 1.6, z = zi + 0.34;
-  const v = { mx, z, traccion: [1, -1].map(s => geoCinta(cinta(vuelta(mx, 2, H - 3, 2, 0.78), 0.42, s * z))), subida: geoCinta(cinta(vuelta(gx, gy, rx, ROLLER.y, 0.6), 0.34, zi - 0.4)) };
-  const ramp = [[MB + 1.1, 0.62], [MB + 0.5, 1.5], [MB + 0.12, 3.2], [MB - 1.05, 5.4], [MB - 3.5, 6.78], [1.6 - H, 7.12]], cr = new THREE.CatmullRomCurve3(ramp.map(([x, y]) => new THREE.Vector3(x, y, 0))).getPoints(26).map(q => [q.x, q.y]), c = { p: [], u: [], n: [] };
-  for (const q of [-4.2, -1.4, 1.4, 4.2]) cinta(cr, 0.4, q, 1.1, c); v.cordones = geoCinta(c);
-  v.polea = new Build().add(gear(0.7, 18, 0.5, 0, 0.09), 'metal', '#c9ced4').add(rod(0.3, 0.9, 6), 'metal', '#3c4046').add(ext(disc(0.86), 0.06), 'metal', '#8d949c', at(0, 0, 0.27)).add(ext(disc(0.86), 0.06), 'metal', '#8d949c', at(0, 0, -0.27)).done('metal').metal;
-  v.led = geoLed(lk, H, MB, zo, x0); return v;
+  const H = d.half, MB = mouthBack(d), inn = mouthHalf(d), zi = inn + 0.14, rx = rollerX(d), gx = MB + 2.1, gy = 9.05, tank = d.drive === 'tank', oruga = orugaDe(d), mx = MB - 1.6, z = zi + 0.34;
+  const tramos = oruga ? [] : tank ? [[3 - H, 0], [0, H - 3]] : [[mx, H - 3]];
+  const v = { z, poleas: tank ? [] : [mx], traccion: [1, -1].map(s => { const o = { p: [], u: [], n: [] }; tramos.forEach(([a, b], i) => cinta(vuelta(a, 2, b, 2, 0.78), tank ? 0.26 : 0.42, s * (z + (tank ? i * 0.3 - 0.06 : 0)), PASO, o)); return tramos.length ? geoCinta(o) : null; }).filter(Boolean), subida: geoCinta(cinta(vuelta(gx, gy, rx, ROLLER.y, 0.6), 0.34, zi - 0.4)) };
+  const ramp = [[MB + 1.1, 0.62], [MB + 0.5, 1.5], [MB + 0.12, 3.2], [MB - 1.05, 5.4], [MB - 3.5, 6.78], [1.6 - H, 7.12]], cr = new THREE.CatmullRomCurve3(ramp.map(([x, y]) => new THREE.Vector3(x, y, 0))).getPoints(26).map(q => [q.x, q.y]), c = { p: [], u: [], n: [] }, an = Math.min(4.2, inn - 1.1);
+  for (const q of [-1, -0.333, 0.333, 1]) cinta(cr, 0.4, q * an, 1.1, c); v.cordones = geoCinta(c);
+  if (!tank) v.polea = new Build().add(gear(0.7, 18, 0.5, 0, 0.09), 'metal', '#c9ced4').add(rod(0.3, 0.9, 6), 'metal', '#3c4046').add(ext(disc(0.86), 0.06), 'metal', '#8d949c', at(0, 0, 0.27)).add(ext(disc(0.86), 0.06), 'metal', '#8d949c', at(0, 0, -0.27)).done('metal').metal;
+  if (oruga) { const w = H - 0.1 - zi - 0.1; v.taco = new Build().add(bx(0.5, 0.16, w + 0.06), 'rubber', '#34373c', at(0, 0.06, 0)).add(bx(0.2, 0.2, w - 0.3), 'rubber', '#23252a', at(0, -0.03, 0)).add(bx(0.3, 0.1, 0.3), 'rubber', '#8d949c', at(0, 0.18, 0)).done('rubber').rubber; v.zt = (zi + H - 0.1) / 2 + 0.12; v.largo = 2 * H - 6; }
+  v.led = geoLed(d, lk); return v;
 }
 function montarVivo(p, M, root, sus, team) {
   const v = p.vivas, cm = t => { const m = new THREE.MeshStandardMaterial({ map: t.clone(), roughness: 0.75, side: THREE.DoubleSide }); return m; };
   const add = (g, m, sh = true) => { const o = new THREE.Mesh(g, m); o.castShadow = sh; o.receiveShadow = true; sus.add(o); return o; };
   const tr = v.traccion.map(g => add(g, cm(dientesTex), false)), su = add(v.subida, cm(dientesTex)), co = add(v.cordones, cm(cordonTex), false);
-  const po = [1, -1].map(s => { const o = add(v.polea, p.mats.metal, false); o.position.set(v.mx, 2, s * v.z); return o; });
+  const po = v.poleas.length ? [1, -1].map(s => { const o = add(v.polea, p.mats.metal, false); o.position.set(v.poleas[0], 2, s * v.z); return o; }) : [];
+  const m4 = new THREE.Matrix4(), oru = v.taco ? [1, -1].map(s => { const o = new THREE.InstancedMesh(v.taco, p.mats.rubber, N_ORU); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.position.z = s * v.zt; root.add(o); return o; }) : [];
+  const rueda = (o, a) => { const paso = 2 * (v.largo + PI * R_ORU) / N_ORU; for (let i = 0; i < N_ORU; i++) { const [x, y, g] = enOruga(v.largo, i * paso + a * R_ORU); o.setMatrixAt(i, m4.makeRotationZ(g).setPosition(x, y, 0)); } o.instanceMatrix.needsUpdate = true; };
   const al = COLOR_LED[team], led = new THREE.Mesh(v.led, new THREE.ShaderMaterial({ vertexShader: LED_V, fragmentShader: LED_F, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false,
-    uniforms: { uT: { value: 0 }, uFill: { value: 0 }, uModo: { value: 0 }, uFlash: { value: 0 }, uN: { value: 0 }, uAl: { value: new THREE.Vector3(...al) }, uB: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(...COLOR_LED.pollen)) } } }));
+    uniforms: { uGana: ganaLed, uT: { value: 0 }, uFill: { value: 0 }, uModo: { value: 0 }, uFlash: { value: 0 }, uN: { value: 0 }, uAl: { value: new THREE.Vector3(...al) }, uB: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(...COLOR_LED.pollen)) } } }));
   led.renderOrder = 2; root.add(led);
-  const U = led.material.uniforms, del = M.wheels.filter(w => w.x > 0).sort((a, b) => b.z - a.z);
+  const U = led.material.uniforms, del = M.wheels.filter(w => w.x > 0).sort((a, b) => b.z - a.z); let giroOru = [NaN, NaN];
   return { sus, U, x: 0, z: 0, vx: 0, vz: 0, n: 0, pv: null, ax: 0, az: 0,
     girar() {                                                // todo sale del giro de las piezas que ya se movían
-      del.forEach((w, i) => { const a = w.o.rotation.z; po[i].rotation.z = a; tr[i].material.map.offset.x = (a * 0.78 / PASO) % 1; });
+      del.forEach((w, i) => { const a = w.o.rotation.z; if (po[i]) po[i].rotation.z = a; if (tr[i]) tr[i].material.map.offset.x = (a * 0.78 / PASO) % 1; if (oru[i] && a !== giroOru[i]) rueda(oru[i], giroOru[i] = a); });
+      if (M.tambor) M.tambor.rotation.y = M.feed.rotation.z * 0.25;
       su.material.map.offset.x = (M.roller.rotation.z * 0.6 / PASO) % 1; co.material.map.offset.x = (M.feed.rotation.z * 1.6 / 1.1) % 1;
     },
     luces(dt, modo, fill, held) {
       U.uT.value += dt; U.uModo.value = modo; U.uFill.value = fill; U.uFlash.value *= Math.exp(-dt * 9); U.uN.value = held.length;
       held.forEach((t, i) => { if (i < 4) U.uB.value[i].set(...(COLOR_LED[t] || COLOR_LED.pollen)); });
     },
-    soltar() { for (const o of [...tr, su, co]) { o.material.map.dispose(); o.material.dispose(); } led.material.dispose(); } };
+    soltar() { for (const o of [...tr, su, co]) { o.material.map.dispose(); o.material.dispose(); } led.material.dispose(); for (const o of oru) o.dispose(); } };
 }
 // Peso: el chasis se inclina con la aceleración y vuelve como un resorte (2° como mucho)
 function animVivo(r, dt, vx, vz) {
@@ -3189,13 +3497,14 @@ function releaseAll() {
   for (const k in keys) keys[k] = false;
   for (const f of stickReset) f();
   for (const a in touchState.btn) touchState.btn[a] = false;
+  document.querySelectorAll('#tbtns .pres, #tbtns [data-b=slow].on').forEach(b => b.classList.remove('pres', 'on'));
 }
 window.addEventListener('blur', releaseAll);
 document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); });
 document.addEventListener('pointerdown', e => { if (capture && e.target !== capture.el) cancelCapture(); });
 function touchActive() { return cfg.touchMode === 'sticks' || cfg.touchMode === 'tap' || (cfg.touchMode === 'auto' && isTouch); }
 function tapMode() { return cfg.touchMode === 'tap' && !net.on; }
-function setupStick(el, onMove) {
+function setupStick(el, onMove, zona) {
   const knob = el.querySelector('.knob');
   let id = null;
   const upd = (cx, cy) => {
@@ -3205,22 +3514,27 @@ function setupStick(el, onMove) {
     knob.style.transform = `translate(${dx}px, ${dy}px)`;
     onMove(dx / R0, -dy / R0);
   };
-  el.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; el.setPointerCapture(id); upd(e.clientX, e.clientY); audio(); });
-  el.addEventListener('pointermove', e => { if (e.pointerId === id) upd(e.clientX, e.clientY); });
-  const reset = () => { id = null; knob.style.transform = ''; onMove(0, 0); }, end = e => { if (e.pointerId === id) reset(); };
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, end);
+  const A = tel ? zona : el, lugar = e => {
+    if (!tel) return; el.style.translate = ''; const r = el.getBoundingClientRect(), m = r.width / 2 + 6, x = clamp(e.clientX, m, innerWidth - m), y = clamp(e.clientY, m, innerHeight - m);
+    el.style.translate = `${x - r.left - r.width / 2}px ${y - r.top - r.height / 2}px`; el.classList.add('vivo');
+  };
+  A.addEventListener('pointerdown', e => { if (id !== null) return; e.preventDefault(); id = e.pointerId; try { A.setPointerCapture(id); } catch {} lugar(e); upd(e.clientX, e.clientY); audio(); });
+  A.addEventListener('pointermove', e => { if (e.pointerId === id) upd(e.clientX, e.clientY); });
+  const reset = () => { id = null; knob.style.transform = ''; el.style.translate = ''; el.classList.remove('vivo'); onMove(0, 0); }, end = e => { if (e.pointerId === id) reset(); };
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) A.addEventListener(ev, end);
   stickReset.push(reset);
 }
-setupStick(document.getElementById('stickL'), (x, y) => { touchState.lx = dz(x); touchState.ly = dz(y); });
-setupStick(document.getElementById('stickR'), x => { touchState.rx = dz(x); });
+setupStick(document.getElementById('stickL'), (x, y) => { touchState.lx = dz(x); touchState.ly = dz(y); }, document.getElementById('zonaL'));
+setupStick(document.getElementById('stickR'), x => { touchState.rx = dz(x); }, document.getElementById('zonaR'));
 document.querySelectorAll('#tbtns button').forEach(b => {
   const name = b.dataset.b;
   b.addEventListener('pointerdown', e => {
     e.preventDefault(); audio();
     if (name === 'intake') { touchState.intakeToggle = !touchState.intakeToggle; b.classList.toggle('on', touchState.intakeToggle); }
+    else if (name === 'slow' && tel) b.classList.toggle('on', touchState.btn.slow = !touchState.btn.slow);
     else touchState.btn[name] = true;
   });
-  const up = () => { if (name !== 'intake') touchState.btn[name] = false; };
+  const up = () => { if (name !== 'intake' && !(name === 'slow' && tel)) touchState.btn[name] = false; };
   b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
 });
 // tocar a dónde ir: un toque en la cancha manda el robot ahí (con planeación de ruta)
@@ -4339,8 +4653,9 @@ function draw() {
   document.body.classList.toggle('split', split); document.body.classList.toggle('splitV', split && !wide);
   const w = split && wide ? W / 2 : W, h = split && !wide ? H / 2 : H;
   if (Math.abs(camera.aspect - w / h) > 1e-4) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
-  if (!split) { renderer.render(scene, camera); return; }
+  if (!split) { pinta(camera); return; }
   if (Math.abs(camera2.aspect - w / h) > 1e-4) { camera2.aspect = w / h; camera2.updateProjectionMatrix(); }
+  if (cfg.gfx === 'ultra') { ultra.dibuja([camera, camera2].map((c, n) => [c, n && wide ? w : 0, !n && !wide ? h : 0, w, h])); return; }
   renderer.setScissorTest(true);
   [camera, camera2].forEach((cam, n) => {
     const x = n && wide ? w : 0, y = !n && !wide ? h : 0;      // J1 a la izquierda (o arriba), J2 a la derecha (o abajo)
@@ -4520,7 +4835,8 @@ function updateTouchUi() {
   if (!on) releaseAll();
   $('touch').style.display = on ? 'block' : 'none';
   $('stickL').style.display = tapMode() ? 'none' : '';
-  $('touch').style.setProperty('--ts', cfg.touchSize); $('touch').classList.toggle('swap', cfg.touchSwap);
+  $('touch').style.setProperty('--ts', cfg.touchSize); $('touch').classList.toggle('swap', cfg.touchSwap); $('zonaL').style.display = tapMode() ? 'none' : '';
+  $('touch').classList.toggle('autoin', cfg.intakeMode === 'auto'); $('touch').classList.toggle('sinflor', me?.design?.flowers === false);
 }
 function showMenu(sub, canResume = false) {
   cupClose();
@@ -4666,7 +4982,7 @@ function heroeDraw() {                                        // devuelve true s
   if (!quieto) { heroe.m.fly.rotation.z -= dt * 2; heroe.m.roller.rotation.z -= dt * 0.7; heroe.m.turret.rotation.y = Math.sin(heroe.t * 0.5) * 0.25; heroe.m.feed.rotation.z += dt * 0.7; }
   const hv = heroe.m.vivo; if (hv) { hv.girar(); const c = heroe.t % 9, n = quieto ? 4 : Math.min(4, Math.floor(c / 0.7)); hv.luces(dt, quieto || c < 3.4 ? 0 : c < 5.4 ? 1 : 2, clamp((c - 3.4) / 2, 0, 1), ['pollen', 'pollen', 'red', 'pollen'].slice(0, n)); }   // muestra lo que hacen las luces
   // el robot queda centrado en el espacio libre, entre el menú y la sección abierta
-  const chico = W <= 900, izq = chico ? 0 : document.querySelector('.lado').offsetWidth, der = chico || overlay.dataset.v === 'home' ? 0 : $('panel').offsetWidth;
+  const chico = W <= 900 && !(tel && W > H && H <= 560), izq = chico ? 0 : document.querySelector('.lado').offsetWidth, der = chico || overlay.dataset.v === 'home' ? 0 : $('panel').offsetWidth;
   const dx = (izq - der) / 2, dy = chico ? -H * 0.2 : H * ({ robot: -0.15, home: -0.02, cup: 0, controls: 0 }[overlay.dataset.v] ?? -0.07);
   if (heroe.dx === null) { heroe.dx = dx; heroe.dy = dy; } else { const k = quieto ? 1 : 1 - Math.exp(-dt * 7); heroe.dx += (dx - heroe.dx) * k; heroe.dy += (dy - heroe.dy) * k; }
   const far = clamp(H * 0.95 / Math.max(260, W - izq - der), 1, 1.75) * (chico ? 1.15 : 1); heroe.far = heroe.far && !quieto ? heroe.far + (far - heroe.far) * (1 - Math.exp(-dt * 7)) : far;
@@ -4674,7 +4990,7 @@ function heroeDraw() {                                        // devuelve true s
   cam.position.set(sway + (1 - p) * -95, 31 + (1 - p) * 70, 44 + 98 * heroe.far + (1 - p) * 90); cam.lookAt(0, 22, 44);
   cam.aspect = W / H; cam.setViewOffset(W, H, -heroe.dx, -heroe.dy, W, H); cam.updateProjectionMatrix();
   const f = scene.fog, n0 = f.near, f0 = f.far, oc = active().filter(r => r.mesh?.visible); f.near = 130; f.far = 620; for (const r of oc) r.mesh.visible = false;
-  const ex = renderer.toneMappingExposure; renderer.toneMappingExposure = ex * 1.35; renderer.render(scene, cam); renderer.toneMappingExposure = ex;
+  const ex = renderer.toneMappingExposure; renderer.toneMappingExposure = ex * 1.35; pinta(cam); renderer.toneMappingExposure = ex;
   f.near = n0; f.far = f0; for (const r of oc) r.mesh.visible = true;
   return true;
 }
@@ -4795,7 +5111,7 @@ $('fCambiar').addEventListener('click', () => document.querySelector('.tabs.nav 
 // =====================================================================
 let fieldReady = false, lastT = performance.now(), acc = 0;
 const RUNNING = ['auto', 'trans', 'teleop', 'record'];
-function loop(t) { frame(t); draw(); requestAnimationFrame(loop); }
+function loop(t) { if (tel && t - lastT < 10) { requestAnimationFrame(loop); return; } cuidaGiro(); frame(t); draw(); requestAnimationFrame(loop); }   // pantallas de 120 Hz: a 60 el teléfono no se calienta
 function frame(t, hidden = false) {
   const dt = Math.min(0.1, (t - lastT) / 1000);
   lastT = t;
@@ -4812,7 +5128,7 @@ function frame(t, hidden = false) {
     }
     if (hidden) return;
     cuidaRitmo(RUNNING.includes(st.phase) && !paused);
-    syncVisuals(dt);
+    syncVisuals(dt); ponManchas(); luzPartido(dt);
     updateHud(dt);
   } else if (!hidden) controls.update();
 }
@@ -5374,8 +5690,44 @@ document.querySelectorAll('[data-binds]').forEach(b => b.addEventListener('click
 drawBoards({}, {}, false);
 updateMute();
 buildMenu();
+// =====================================================================
+// Teléfonos y tabletas: horizontal, pantalla completa, cámara en un botón
+// =====================================================================
+const raiz = document.documentElement, pideTodo = raiz.requestFullscreen || raiz.webkitRequestFullscreen, enTodo = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+async function horizontal() {                                // Android gira y llena la pantalla solo; el iPhone no lo permite a las páginas
+  if (!tel || !android) return;
+  try { if (pideTodo && !enTodo()) await pideTodo.call(raiz, { navigationUI: 'hide' }); } catch {}
+  try { await screen.orientation.lock('landscape'); } catch {}
+}
+let girado = false;
+function cuidaGiro() {                                       // en vertical el partido se detiene (en línea no se puede) y se pide girar
+  const p = tel && innerWidth < innerHeight && innerWidth < 600 && !!st && RUNNING.includes(st.phase) && overlay.style.display === 'none';
+  if (document.body.classList.contains('parado') !== p) document.body.classList.toggle('parado', p);
+  if (net.on) { girado = false; return; }
+  if (p && !paused) { paused = girado = true; releaseAll(); } else if (!p && girado) { girado = false; if (overlay.style.display === 'none') { paused = false; updateTouchUi(); } }
+}
+if (tel) {
+  document.body.classList.add('tel'); document.body.classList.toggle('conpant', !!pideTodo);
+  for (const id of ['start', 'freeBtn', 'resumeBtn', 'netCreate', 'netGo']) $(id)?.addEventListener('click', horizontal);
+  $('giraBtn').onclick = horizontal; $('giraBtn').hidden = !android;
+  $('pantBtn').onclick = async () => { if (enTodo()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else if (android) horizontal(); else try { await pideTodo.call(raiz); } catch {} };
+  const CAM = [...document.querySelectorAll('#views button')].map(b => [b.dataset.view, b.textContent]);
+  $('camBtn').onclick = () => { const [v, t] = CAM[(CAM.findIndex(c => c[0] === view) + 1) % CAM.length]; setView(v); toast('Cámara: ' + t); };
+  $('orders').addEventListener('pointerdown', e => { const o = $('orders'); if (!e.target.closest('button')) return; if (o.classList.toggle('ab')) { e.stopPropagation(); e.preventDefault(); } }, true);
+  addEventListener('pointerdown', e => { if (!e.target.closest?.('#orders')) $('orders').classList.remove('ab'); }, true);
+  for (const b of document.querySelectorAll('#tbtns button')) { b.addEventListener('pointerdown', () => b.classList.add('pres')); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => b.classList.remove('pres')); }
+  for (const ev of ['gesturestart', 'dblclick']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });       // Safari: sin acercar la página
+  document.addEventListener('contextmenu', e => { if (!e.target.closest?.('input, textarea')) e.preventDefault(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && !net.on && st && RUNNING.includes(st.phase) && !paused) togglePause(); });   // llamada o cambio de app: queda en pausa
+  const iphone = /iPhone|iPod/.test(navigator.userAgent), suelta = navigator.standalone || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+  $('notaPhone').textContent = suelta ? '' : iphone ? 'Para jugar en pantalla completa en iPhone: toca Compartir, luego «Agregar a inicio», y abre el juego desde ese ícono.' : android ? 'Al empezar, el juego se pone en horizontal y en pantalla completa.' : '';
+  for (const ev of ['orientationchange', 'pageshow']) addEventListener(ev, () => { for (const t of [80, 350, 800]) setTimeout(() => dispatchEvent(new Event('resize')), t); });   // Safari avisa antes de tener el tamaño nuevo
+  updateTouchUi();
+}
+// si el teléfono le quita la memoria gráfica al juego, al volver se rehacen los reflejos
+canvas.addEventListener('webglcontextrestored', () => setTimeout(() => { hazReflejos(); applyGfx(); }, 0));
 requestAnimationFrame(loop);
-window.__game = { get cup() { return cup; }, set cup(v) { cup = v; }, get cupM() { return cupM; }, set cupM(v) { cupM = v; }, CUP_GEN, BRACKET, VE_TEAMS, cupNew, cupSchedule, cupSim, cupRank, cupAdvance, cupOpen, cupRender, cupPlay, cupPick, cupAnswer, cupResult, poSettle, cupNextMatch,
+window.__game = { pintaFoto: () => pinta(camera), ultra, get cup() { return cup; }, set cup(v) { cup = v; }, get cupM() { return cupM; }, set cupM(v) { cupM = v; }, CUP_GEN, BRACKET, VE_TEAMS, cupNew, cupSchedule, cupSim, cupRank, cupAdvance, cupOpen, cupRender, cupPlay, cupPick, cupAnswer, cupResult, poSettle, cupNextMatch,
                   heroe, ir, dibujo: { THREE, scene, camera, renderer, robotModel, AI_TEAM, MY_TEAM, styleFor }, hiveLoad, holdTorque, designFor, shopStats, statsFor, scout, buildMenu, net, netCreate, netJoin, netLeave, get me() { return me; }, play, baseShapes, get st() { return st; }, hives, els: () => els, tray, score, cfg, world, robots, keys, launch, setView, posOf, poseOf,
                   ballsInUpCell, readInput, gridAscii, physicsStep, syncVisuals, solveShot, shotPlan, makeEl, removeBody, addBody, hiveTarget, setHive, placeRobot, mouthOf, resetMatch, setOrder, DESIGNS, pickBall, freePoint };
 </script>
