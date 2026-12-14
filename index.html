@@ -4971,6 +4971,26 @@ function defendSpot(r) {
   const o = OTHER[r.team], a = aimPoint(o, hiveTarget(o));
   return freePoint(Math.sign(a.x) * 30, Math.sign(a.z) * 34);
 }
+// un rival parado más de 5 s no es una amenaza
+function seMueve(o) { if (speedOf(o) > 5 || o.movT === undefined || o.movT > st.clock) o.movT = st.clock; return st.clock - o.movT < 5; }
+// un tanque no corrige de lado: se pone en línea con la flor, entra recto y, si quedó chueco, sale y repite
+function entraFlor(r, p, g, yaw, sp) {
+  const ai = r.ai, c = Math.cos(yaw), s = Math.sin(yaw), dx = g.x - p.x, dz = g.z - p.z, falta = dx * c - dz * s, lado = -dx * s - dz * c, err = wrap(yaw - p.yaw), wM = r.stats.turn * Math.PI / 180;
+  if (!ai.entra) {
+    const d = Math.hypot(dx - 16 * c, dz + 16 * s); ai.want = 0;
+    if (d > 3) return driveTo(r, p, g.x - 16 * c, g.z + 16 * s, null, sp * 0.6, 1);
+    if (Math.abs(err) > 0.06) return { vx: 0, vz: 0, w: clamp(err * 6, -wM, wM) };
+    ai.entra = true;
+  }
+  if (falta < 3 && Math.abs(lado) > 1.2) ai.entra = false;
+  const v = Math.abs(falta) < 0.5 ? 0 : clamp(falta * 3, -20, sp * 0.5); ai.want = v;
+  return { vx: Math.cos(p.yaw) * v, vz: -Math.sin(p.yaw) * v, w: clamp((err + clamp(lado * 0.12, -0.4, 0.4) * (falta > 2 ? 1 : 0)) * 6, -wM, wM) };
+}
+// ¿hay un rival con pelotas cerca de donde tira? Ya defendiendo, aguanta un poco más antes de irse
+function hayAmenaza(r) {
+  const g = defendSpot(r), ya = r.ai.mode === 'defend';
+  return active().some(o => { if (o.team === r.team || !seMueve(o) || o.held.length < (ya ? 1 : 2)) return false; const q = poseOf(o); return Math.hypot(q.x - g.x, q.z - g.z) < (ya ? 75 : 60); });
+}
 function aiThink(r, p) {
   const ai = r.ai, tl = aiTime(r);
   const autoLeft = st.phase === 'auto' ? AUTO_T - st.t : Infinity;
@@ -4988,12 +5008,12 @@ function aiThink(r, p) {
     ai.flower = f; setGoal(r, 'flower', flowerSpot(f, r)); return;
   }
   // 3. defensa (solo en TELEOP; G402)
-  if (style === 'defender' && st.phase === 'teleop' && tl > 25 && !r.held.length) {
+  if (style === 'defender' && st.phase === 'teleop' && tl > 25 && !r.held.length && (order === 'defend' || ai.retreat > 0 || hayAmenaza(r))) {
     if (ai.retreat > 0) { setGoal(r, 'idle', shootSpot(r)); return; }
     setGoal(r, 'defend', defendSpot(r)); return;
   }
   // 4. lanzar
-  const keepNectar = r.design.flowers !== false && (style === 'pollenHive' || style === 'flowerRush' || style === 'lateCap' || order === 'flowers') && tl < 75;
+  const keepNectar = r.design.flowers !== false && (style === 'pollenHive' || style === 'flowerRush' || style === 'lateCap' || order === 'flowers') && tl < (style === 'lateCap' ? 30 : 75);
   const shootable = r.held.filter(e => e.type === 'pollen' || !keepNectar).length;
   const wantNectar = (style !== 'hive' && tl < 75) || style === 'hive';
   const cand = r.held.length < CAP ? pickBall(r, p, { garden: st.phase === 'auto' && ai.auto === 'twoTip', wantNectar: wantNectar && (style !== 'hive' || tl < 75) }) : null;
@@ -5045,12 +5065,13 @@ function aiControl(r, p) {
     if (((dGoal < (r.design.kit ? 18 : 9) && speedOf(r) < 18 && sol && sol.ok) || onMove) && !h.tipping && r.aimErr < AIM_TOL && r.ready) cmd.launch = true;
   } else if (ai.mode === 'flower') {
     const f = ai.flower, fs = flowerSpot(f, r);
-    move = goTo(r, p, g, dGoal < 25 ? fs.yaw : null, sp, 0.6);
+    if (dGoal > 32) ai.entra = false;
+    move = r.design.drive === 'tank' && !r.design.bicho && dGoal < 30 ? entraFlor(r, p, g, fs.yaw, sp) : goTo(r, p, g, dGoal < 25 ? fs.yaw : null, sp, 0.6);
     const rp = releasePoint(r);
     if (Math.hypot(rp.x - f.x, rp.z - f.z) < 1.2 + (ai.level.sloppy * 2) && speedOf(r) < 4 && flowersOpen()) cmd.nectar = true;
   } else if (ai.mode === 'defend') {
     // ir al rival que se acerque a su zona de tiro; retirarse antes de 3 s de contacto (G421)
-    const opp = active().filter(o => o.team !== r.team).map(o => ({ o, q: poseOf(o) })).sort((a, b) => Math.hypot(a.q.x - g.x, a.q.z - g.z) - Math.hypot(b.q.x - g.x, b.q.z - g.z))[0];
+    const opp = active().filter(o => o.team !== r.team && seMueve(o)).map(o => ({ o, q: poseOf(o) })).sort((a, b) => Math.hypot(a.q.x - g.x, a.q.z - g.z) - Math.hypot(b.q.x - g.x, b.q.z - g.z))[0];
     let tx = g.x, tz = g.z;
     if (opp && Math.hypot(opp.q.x - g.x, opp.q.z - g.z) < 45) {
       const hv = hives[OTHER[r.team]].pivot;
@@ -5062,7 +5083,8 @@ function aiControl(r, p) {
       void limit;
     }
     const tf = freePoint(tx, tz);
-    move = driveTo(r, p, tf.x, tf.z, yawTo(p, tf.x, tf.z), sp, 1, false, false);
+    const libre = lineFree(p.x, p.z, tf.x, tf.z);
+    move = libre ? driveTo(r, p, tf.x, tf.z, yawTo(p, tf.x, tf.z), sp, 1, false, false) : goTo(r, p, g, null, sp, 3); ai.directo = libre;
   } else if (ai.mode === 'park') {
     move = goTo(r, p, g, null, sp, 1.5);
   } else {
@@ -5070,7 +5092,7 @@ function aiControl(r, p) {
     cmd.spin = r.held.length > 0;
   }
   Object.assign(cmd, move);
-  if ((ai.want || 0) > 15 && speedOf(r) < 5 && ai.mode !== 'defend') ai.stuckT += DT; else ai.stuckT = Math.max(0, ai.stuckT - DT * 2);
+  if ((ai.want || 0) > 15 && speedOf(r) < 5 && (ai.mode !== 'defend' || !ai.directo)) ai.stuckT += DT; else ai.stuckT = Math.max(0, ai.stuckT - DT * 2);
   if (ai.stuckT > 0.9) {
     ai.stuckT = 0; ai.unstick = 0.6;
     const a = Math.atan2(-(g.z - p.z), -(g.x - p.x)) + rnd(-1.2, 1.2);
