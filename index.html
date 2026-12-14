@@ -836,16 +836,18 @@ const DESIGNS = {
   rev: { name: 'StarterBot REV DUO', marca: 1, drive: 'tank', mass: 7.5, turret: false, hood: [69, 69], intakeW: 5.5, wheelD: 90, rpmMax: 6000, style: 'kit', flowers: false, flyMotors: 1, motores: 2,
              kit: { rev: 1, rpm: 2486, min: 2443, th: 69, ef: 0.49, rate: 1.1, sx: 7.2, sy: 7.3, sz: -1.65, carril: -1.65, vel: 52, acel: 235, giro: 310, spinup: 1.4, drop: 0.05 },
              note: 'El robot oficial del kit de REV. Dos barras de aletas suben el POLLEN por el lado izquierdo, carga 4 y los lanza hacia atrás uno por uno. Para sacar POLLEN de una flor, mantén ese botón: baja el brazo de atrás a la derecha; luego da reversa. No toma NECTAR.' },
+  abeja: { name: 'Abeja', bicho: 1, tipo: 'Seis patas con rueda', drive: 'mecanum', mass: 9, turret: false, hood: [40, 76], intakeW: 6, wheelD: 96, rpmMax: 5200, style: 'kit', boca: { sx: 8.4, sy: 19.8 }, escupe: { x: 8.2, y: 24.6, vy: 44 }, come: { x0: 5.5, x: 5.5, d: 10, z: 6.5 },
+             note: 'La abeja de la animación de BIOBUZZ. Baja la cabeza y se traga por arte de magia el POLLEN y NECTAR que tenga cerca de la boca. Guarda 4 en la panza y los lanza por la boca. Se para en las patas para meterlos en las flores y saca POLLEN por abajo. Se mueve hacia cualquier lado con sus seis patas.' },
   sorter:  { name: 'Mecanum + sorter y Rhino wheel (tipo Team Orange)', drive: 'mecanum', mass: 13, turret: false, hood: [48, 72], intakeW: 14, wheelD: 72, rpmMax: 6000,
              note: 'Intake de ligas y sorter: el NECTAR queda arriba; rueda Rhino pequeña que acelera rápido.' },
   tank4:   { name: 'Tanque pesado + torreta (defensor)', drive: 'tank', mass: 18, turret: true, hood: [42, 76], intakeW: 14, wheelD: 96, rpmMax: 4800,
              note: 'Pesado y con mucha tracción: ideal para defender; más lento.' },
   speedster: { name: 'Mecanum rápido 500 rpm (solo colmena)', drive: 'mecanum', mass: 12, turret: true, hood: [38, 80], intakeW: 16, wheelD: 96, rpmMax: 5200,
              wheelRpm: 500, wheelMm: 104, flowers: false,
-             note: 'Ruedas a ~500 rpm: casi 2.5 m/s. Sin mecanismo de flores, como la mayoría de los robots de BIOBUZZ: solo recoge y lanza a la colmena.' },
+             note: 'Ruedas a ~500 rpm: casi 2.5 m/s. No mete nada en las flores, como la mayoría de los robots de BIOBUZZ, pero les saca POLLEN con su rampa.' },
   compact: { name: 'Mecanum compacto (solo colmena)', drive: 'mecanum', mass: 8.5, turret: true, hood: [38, 80], intakeW: 12, wheelD: 96, rpmMax: 5200,
              half: 7, accelK: 1.25, turnK: 1.2, flowers: false,
-             note: 'Mide 14 × 14 in (36 × 36 cm) en vez de 18 × 18 in (46 × 46 cm) y pesa casi la mitad: arranca y gira más rápido y cabe en huecos más angostos. A cambio, su intake es más angosto, pierde los empujes y no tiene mecanismo de flores.' },
+             note: 'Mide 14 × 14 in (36 × 36 cm) en vez de 18 × 18 in (46 × 46 cm) y pesa casi la mitad: arranca y gira más rápido y cabe en huecos más angostos. A cambio, su intake es más angosto, pierde los empujes y no mete nada en las flores (sí les saca POLLEN con su rampa).' },
 };
 for (const d of Object.values(DESIGNS)) d.half ??= HALF;
 const enM = v => (v * IN).toFixed(2), tamano = h => `${2 * h} × ${2 * h} in (${Math.round(2 * h * 2.54)} × ${Math.round(2 * h * 2.54)} cm)`.replace(/ (?!\()/g, '\u00a0');
@@ -853,7 +855,7 @@ const enM = v => (v * IN).toFixed(2), tamano = h => `${2 * h} × ${2 * h} in (${
 function statsFor(design, base) {
   if (design.custom) return shopStats(design, base);
   if (design.kit) { const k = design.kit; return { ...base, speed: k.vel, accel: k.acel, turn: k.giro, spread: 1, spreadMove: 0.6, rate: k.rate, intake: 2.5, spinup: k.spinup ?? 0.6, rpmDrop: k.drop ?? 0.075 }; }   // lo que dan sus motores de verdad, sin importar el nivel
-  if (design.accelK) return { ...base, accel: Math.round(base.accel * design.accelK), turn: Math.round(base.turn * design.turnK) };
+  if (design.accelK) return { ...base, speed: Math.round(base.speed * (design.speedK || 1)), accel: Math.round(base.accel * design.accelK), turn: Math.round(base.turn * design.turnK) };
   if (!design.wheelRpm) return base;
   const v = design.wheelRpm / 60 * Math.PI * design.wheelMm / 1000 * 0.9 / IN;
   return { ...base, speed: Math.round(v), accel: Math.max(base.accel, 280), turn: Math.max(base.turn, 420) };
@@ -963,7 +965,7 @@ const AUTOS = {   // rutinas de AUTO vistas en partidos, con peso por nivel [bá
 // los tops mundiales casi todos llevan torreta: Élite = solo torretas; Competitivo = sobre todo torretas
 const DESIGN_BY_LEVEL = { basic: ['gobilda', 'gobilda', 'gobildaM', 'rev', 'rev', 'starter', 'fixed', 'sorter'], comp: ['turret', 'turret', 'speedster', 'tank4', 'fixed', 'sorter', 'compact'], elite: ['turret', 'turret', 'speedster', 'speedster', 'tank4', 'compact'] };
 
-const defaults = { nick: '', team: null, netLevel: 'comp', netFill: 'ai', netAi: 'comp', netAuto: 'ai', players: 'one', p1Dev: 'kb', p2Dev: 'pad', design2: 'compact', design: 'turret', preset: 'comp', robot: { ...PRESETS.comp }, drive: 'robot', rules: 'practice', startPos: 'center', hiveCom: 28,
+const defaults = { nick: '', team: null, netLevel: 'comp', netFill: 'ai', netAi: 'comp', netAuto: 'ai', players: 'one', p1Dev: 'kb', p2Dev: 'pad', design2: 'compact', design: 'turret', preset: 'comp', robot: { ...PRESETS.comp }, drive: 'robot', rules: 'practice', startPos: 'center', hiveCom: 33,
                    manualAuto: false, usePad: true, lineup: 'full', freeLineup: 'solo', partnerLevel: 'comp', rivalLevel: 'comp', aiDefense: 'real',
                    gfx: 'med', fxBrillo: true, fxHaces: true, fxMov: true, touchMode: 'auto', sound: true, waitReady: true, aimAssist: true, showArc: true, battery: false, batQ: 100, batAge: 'new', fullHud: false, shop: SHOP_START,
                    intakeMode: 'auto', moveSens: 1, turnSens: 1, keyRamp: 7, deadzone: 0.1, stickCurve: 0.65, invertY: false, touchSize: 1, touchSwap: false, binds: null, keyNames: {} };
@@ -976,6 +978,7 @@ try { cfg = { ...defaults, ...JSON.parse(store.getItem('biobuzz.cfg2') || '{}') 
   if (cfg.autoIntake === false) cfg.intakeMode = 'hold'; delete cfg.autoIntake;
   if (PRESETS[cfg.preset]) cfg.robot = { ...PRESETS[cfg.preset] }; }                // los niveles usan siempre los números actuales
 catch { cfg = { ...defaults, robot: { ...PRESETS.comp } }; }
+if (cfg.hiveCom === 28) cfg.hiveCom = 33;   // el valor de fábrica anterior volteaba con 7
 const saveCfg = () => store.setItem('biobuzz.cfg2', JSON.stringify(cfg));
 let autoRec = null;
 try { autoRec = JSON.parse(store.getItem('biobuzz.auto') || 'null'); } catch { autoRec = null; }
@@ -2098,7 +2101,7 @@ const baseShapes = {};
 // recorrido, así la colmena descansa en uno u otro tope (biestable) hasta que el peso de la celda de arriba la vence.
 const hives = {};
 function hiveCom(team) {
-  const h = (net.guest ? net.com : cupM ? 28 : cfg.hiveCom) / 1000 / IN, s = Math.sin(STOP / 2), c = Math.cos(STOP / 2);
+  const h = (net.guest ? net.com : cupM ? 33 : cfg.hiveCom) / 1000 / IN, s = Math.sin(STOP / 2), c = Math.cos(STOP / 2);
   return { x: 0, y: h * c * IN, z: (team === 'red' ? -1 : 1) * h * s * IN };
 }
 for (const team of ['red', 'blue']) {
@@ -2471,9 +2474,10 @@ const modelKey = (dk, lk, L, team) => [dk, lk, L.a, L.b, team].join('|');
 function robotModel(dk, lk, L, team) {
   const key = modelKey(dk, lk, L, team); let p = robotCache.get(key);
   if (DESIGNS[dk].kit) return modeloKit(dk, L, team, key);
+  if (DESIGNS[dk].bicho) return BICHOS[DESIGNS[dk].bicho].modelo(L, team, key);
   const vivo = esVivo(DESIGNS[dk]);
   if (!p) {
-    p = robotParts(DESIGNS[dk], lk, L, team); if (vivo) canalesLed(p.sets.S, DESIGNS[dk], lk);
+    p = robotParts(DESIGNS[dk], lk, L, team); [p.sets.K, p.sets.Q] = piezaRampa(); if (vivo) canalesLed(p.sets.S, DESIGNS[dk], lk);
     for (const k in p.sets) p.sets[k] = p.sets[k].done();
     if (vivo) {
       const solido = s => Object.entries(s).filter(([f]) => f !== 'clear' && f !== 'glow').map(([, g]) => g), mats = ao => Object.fromEntries(Object.keys(BASE_VIVA).map(f => [f, matVivo(f, ao)]));
@@ -2494,9 +2498,10 @@ function robotModel(dk, lk, L, team) {
   const wheels = p.wheels.map(w => { const o = mesh(p.W[w.g], vivo ? p.mats.liso : FIN.plastic, root); o.position.set(w.x, 2, w.z); return { o, ...w }; });
   let arm = null, tray = null, led = null; const tambor = X.D ? put(X.D, sus, -0.15, 0) : null;
   if (p.lift) { arm = put(X.U, sus); tray = put(X.V, arm, p.ax, 14.3); tray.rotation.z = -1.45; }
+  const ramG = ponRampa(X, put, sus, DESIGNS[dk]);
   if (p.led) { led = mesh(ledGeo, new THREE.MeshBasicMaterial({ color: 0x3a3f46, toneMapped: false }), turret, false); led.position.set(p.led[0], p.led[1], 0); }
   barrel.rotation.z = 0.95;
-  const M = { key, root, turret, barrel, fly, roller, feed, wheels, arm, tray, led, tambor }; M.vivo = vivo ? montarVivo(p, M, root, sus, team) : null;
+  const M = { key, root, turret, barrel, fly, roller, feed, wheels, arm, tray, led, tambor, ramG }; M.vivo = vivo ? montarVivo(p, M, root, sus, team) : null;
   M.soltar = () => { led?.material.dispose(); M.vivo?.soltar(); }; return M;
 }
 function trimRobots() {                                       // borra los modelos que ya nadie usa
@@ -2531,11 +2536,12 @@ function animRobot(r, p, dt) {
   const lv = r.body.linvel(), c = Math.cos(p.yaw), s = Math.sin(p.yaw), vx = (lv.x * c - lv.z * s) / IN, vz = (lv.x * s + lv.z * c) / IN, w = r.body.angvel().y;
   for (const o of r.wheels) o.o.rotation.z -= (vx + w * o.z + o.mec * (vz - w * o.x)) / 2 * dt;
   r.fly.rotation.z -= Math.min(0.9, (r.rpm || 0) * 0.0075 * dt);          // más lento que el real: a 5000 rpm la pantalla no alcanza a mostrarlo
-  r.feed.rotation.z += dt * (r.rollDir || 0) * 9; animVivo(r, dt, vx, vz); if (r.design.kit) animKit(r, dt);
+  r.feed.rotation.z += dt * (r.rollDir || 0) * 9; animVivo(r, dt, vx, vz); if (r.design.kit) animKit(r, dt); else if (r.design.bicho) BICHOS[r.design.bicho].anim(r, dt, vx, vz, w);
+  if (r.ramG && conRampa(r)) giraRampa(r, dt);
   if (r.led) r.led.material.color.set(r.ready ? 0x3dff6e : r.rpmTarget > 0 ? 0xffa826 : 0x3a3f46);
   if (r.arm) {
     const q = releasePoint(r), up = r.held.length > 0 && !!nearFlowerOf(q.x, q.z, 13); r.armT = clamp(r.armT + (up ? dt : -dt) * 3.2, 0, 1);
-    const e = r.armT * r.armT * (3 - 2 * r.armT); r.arm.position.y = e * 9.9; r.tray.rotation.z = -1.45 * (1 - e);
+    const e = r.armT * r.armT * (3 - 2 * r.armT); r.arm.position.y = e * 9.9; r.tray.rotation.z = -1.45 * Math.min(1, (1 - e) / 0.45);
   }
 }
 
@@ -3504,12 +3510,209 @@ function pinzaRev(r) {
   }
 }
 
+// =====================================================================
+// La abeja de la animación de BIOBUZZ, modelada a mano viendo el video (no existe un CAD público).
+// Medidas en pulgadas: x hacia el frente, y desde el piso, z hacia la derecha.
+// Come bajando la cabeza y lanza por la boca con el cuello estirado. Cada pata termina en una rueda que gira hacia donde va.
+// =====================================================================
+const ABE = { amarillo: '#f3de00', negro: '#131417', cuerpo: [-2.5, 8.9], r: 4.1, largo: 5, incl: 0.2,
+  patas: [[1.3, 2.1, 6.5, 6.4], [-1.9, 2.5, -0.1, 7.2], [-5, 2.1, -6.7, 6.4]],                          // cadera x, z; rueda x, z
+  // cabeza x, y; giro del cuerpo, giro de la cabeza, mandíbula y cuánto sube el cuerpo al estirar las patas
+  comer: [6.3, 3.6, -0.34, 0.3, 1.12, -0.5], normal: [6, 10.5, 0, 0, 0.1, 0], tirar: [6.3, 18.6, 0.2, 0.7, 0.75, 5.2],
+  flor: [6.2, 22.1, 0.3, 0.72, 1.05, 6], sacar: [8.2, 3.6, -0.34, 0.2, 1.12, -0.5] };                     // mandíbula recargada en el borde de la flor; cabeza pegada a la parte de abajo
+const voltea = g => { const n = g.index ? g.toNonIndexed() : g, P = n.attributes.position.array, N = n.attributes.normal.array; for (let i = 0; i < P.length; i += 9) for (let k = 0; k < 3; k++) { let t = P[i + 3 + k]; P[i + 3 + k] = P[i + 6 + k]; P[i + 6 + k] = t; t = N[i + 3 + k]; N[i + 3 + k] = N[i + 6 + k]; N[i + 6 + k] = t; } for (let i = 0; i < N.length; i++) N[i] *= -1; return n; };
+const perfilAbe = u => ABE.r * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 2.25)), 0.5);                // radio del abdomen; u de -1 (atrás) a 1 (frente)
+const abeAlas = new THREE.CanvasTexture(document.createElement('canvas')); {
+  const c = abeAlas.image, g = c.getContext('2d'), L = (w, ...p) => { g.lineWidth = w; g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 4) g.quadraticCurveTo(p[i], p[i + 1], p[i + 2], p[i + 3]); g.stroke(); };
+  c.width = 512; c.height = 320; g.fillStyle = 'rgba(205,212,216,.34)'; g.fillRect(0, 0, 512, 320); g.strokeStyle = 'rgba(246,249,250,.8)'; g.lineCap = 'round';
+  L(8, 0, 160, 120, 165, 230, 160, 350, 152, 470, 140); L(6, 130, 163, 190, 120, 260, 62, 300, 34, 340, 20); L(6, 130, 163, 190, 205, 270, 258, 310, 285, 350, 298);
+  L(5, 245, 160, 300, 110, 360, 96, 410, 80, 450, 74); L(5, 245, 160, 300, 208, 365, 222, 410, 236, 455, 236); L(4, 215, 98, 245, 60, 250, 18); L(4, 222, 220, 240, 260, 240, 306); L(4, 340, 102, 380, 60, 400, 46); L(4, 350, 218, 380, 260, 410, 276);
+  abeAlas.colorSpace = THREE.SRGBColorSpace; abeAlas.anisotropy = 8;
+}
+const numAbeja = new Map();
+function numeroAbeja(n, team) {                               // el número va sobre el abdomen, sin marco, como en la animación
+  const k = n + team; if (numAbeja.has(k)) return numAbeja.get(k);
+  const t = canvasTex(512, 200, (g, w, h) => { g.fillStyle = team === 'red' ? '#d3222a' : '#1769b5'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '176px Arial, Helvetica, sans-serif'; g.translate(w / 2, h / 2 + 8); g.scale(Math.min(1, (w - 34) / g.measureText(n).width), 1); g.fillText(n, 0, 0); });
+  t.anisotropy = 8; const m = new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.2 }); numAbeja.set(k, m); return m;
+}
+let abeja = null;                                             // las mallas son las mismas para todas; solo cambian el número y el color
+function piezasAbeja() {
+  if (abeja) return abeja;
+  const Y = ABE.amarillo, N = ABE.negro, AL = '#c3c8ce', H2 = PI / 2, b = () => new Build(), two = f => { f(1); f(-1); }, esf = (r, a = 40, c = 28, ...q) => new THREE.SphereGeometry(r, a, c, ...q);
+  const torno = (pts, seg = 48) => new THREE.LatheGeometry(pts.map(([x, r]) => new THREE.Vector2(r, x)), seg).rotateZ(-H2);   // perfil (x, radio) girado alrededor de x
+  // ---- abdomen con sus franjas, aguijón y broches de las alas ----
+  const A = b(), franja = (u0, u1, c) => { const p = []; for (let i = 0; i <= 14; i++) { const u = u0 + (u1 - u0) * i / 14; p.push([u * ABE.largo, perfilAbe(u)]); } A.add(torno(p), 'panel', c); };
+  franja(-1, -0.56, N); franja(-0.56, -0.16, Y); franja(-0.16, 0.34, N); franja(0.34, 1, Y);
+  const ag = []; for (let i = 0; i <= 12; i++) { const t = i / 12; ag.push([-4.55 - t * 2.1, 1.25 * Math.pow(1 - t, 1.5) + 0.02]); } A.add(torno(ag.reverse(), 24), 'panel', N);
+  two(s => A.add(bx(2.1, 0.3, 0.55), 'plastic', N, at(0.1, 4, s * 1.15, 'x', s * 0.28)).add(rod(0.2, 0.7, 10), 'plastic', N, at(-0.7, 4.15, s * 1.3)));
+  for (const [x, z] of ABE.patas) two(s => { const u = (x - ABE.cuerpo[0]) / ABE.largo, R = perfilAbe(u) + 0.05, a = Math.asin(Math.min(1, z / R)); A.add(esf(0.62, 18, 12), 'plastic', N, at(u * ABE.largo, -R * Math.cos(a), s * R * Math.sin(a))); });
+  // ---- cuello: anillos y tubo telescópico ----
+  const an = b().add(torno(Array.from({ length: 17 }, (_, i) => { const a = -H2 + i * PI / 16; return [Math.sin(a) * 1.15, 1.5 + Math.cos(a) * 1.25]; })), 'panel', Y), tu = b().add(torno([[0, 2.05], [1, 2.05]], 32), 'panel', Y);
+  // ---- cabeza: casco con los ojos y la parte de atrás ----
+  const C = b(), R = 3.05; C.add(esf(R, 48, 24, 0, 2 * PI, 0, H2 + 0.02), 'panel', Y).add(esf(R - 0.02, 32, 16, -H2 + 0.25, PI - 0.5, H2, 0.95), 'panel', Y);
+  C.add(new THREE.CircleGeometry(R - 0.03, 40).rotateX(H2), 'plastic', '#4c4600', at(0, 0.02, 0));
+  two(s => {
+    C.add(rod(0.36, 0.3, 16), 'metal', AL, at(-0.25, -0.3, s * (R + 0.14))).add(rod(0.16, 0.36, 6), 'metal', '#6d737a', at(-0.25, -0.3, s * (R + 0.16)));
+    const p = [[0.2, 2.8, s * 0.75], [0.05, 4, s * 0.95], [0.45, 5.1, s * 1.15], [1.35, 5.75, s * 1.35], [2.3, 5.85, s * 1.5]]; C.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(q => new THREE.Vector3(...q))), 24, 0.15, 8), 'plastic', N).add(esf(0.38, 16, 12), 'plastic', N, at(...p[4]));
+  });
+  const ojo = b().add(esf(1.2, 32, 22), 'panel', '#f7f8f8').add(esf(1.22, 24, 6, 0, 2 * PI, 0, 0.42).rotateZ(-H2), 'panel', '#0b0b0d');
+  // ---- mandíbula: tazón con su labio. El origen es la bisagra ----
+  const M = b(), Rm = R + 0.07, taz = r => esf(r, 48, 16, 0, 2 * PI, H2, H2); M.add(taz(Rm), 'panel', Y, at(0.25, 0.1, 0)).add(voltea(taz(Rm - 0.16)), 'panel', '#8d8200', at(0.25, 0.1, 0)).add(new THREE.RingGeometry(Rm - 0.16, Rm, 48).rotateX(-H2), 'panel', Y, at(0.25, 0.1, 0));
+  // ---- patas: un hueso (largo 1), la horquilla y la rueda ----
+  const hue = b().add(new THREE.CylinderGeometry(0.27, 0.33, 1, 12).translate(0, 0.5, 0), 'plastic', N), art = b().add(esf(0.4, 16, 12), 'plastic', N);
+  const hor = b().add(new THREE.CylinderGeometry(0.34, 0.42, 0.7, 14), 'plastic', N, at(0, 2.25, 0)).add(bx(1.15, 0.42, 1.5), 'plastic', N, at(0, 1.78, 0));
+  two(s => hor.add(ext([[-0.55, 1.9], [0.55, 1.9], [0.36, -0.15], [0, -0.42], [-0.36, -0.15]], 0.16, [], 0.04), 'plastic', N, at(0, 0, s * 0.66)).add(rod(0.24, 0.12, 6), 'metal', AL, at(0, 0, s * 0.8)));
+  const ru = b().add(torno([[-0.42, 1.08], [-0.46, 1.25], [-0.34, 1.45], [0, 1.5], [0.34, 1.45], [0.46, 1.25], [0.42, 1.08]], 40).rotateY(H2), 'rubber', '#1a1b1e').add(ext(disc(1.1), 0.5, [circ(0, 0, 0.88)], 0.05, 24), 'metal', AL).add(spoked(0.9, 0.3, 0.36, 5, 0.06, 0, 0.2), 'plastic', '#2b2d31').add(rod(0.34, 0.95, 14), 'metal', AL);
+  // ---- alas ----
+  const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.bezierCurveTo(1.4, 1.3, 3.2, 2.5, 5.3, 2.45); sh.bezierCurveTo(7.3, 2.35, 8.1, 1, 7.9, -0.3); sh.bezierCurveTo(7.6, -2, 5.8, -2.55, 4.2, -2.3); sh.bezierCurveTo(2.4, -1.95, 1, -0.9, 0, 0);
+  const ala = new THREE.ShapeGeometry(sh, 24), P = ala.attributes.position, U = ala.attributes.uv; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); U.setXY(i, x / 8, (y + 2.55) / 5.1); P.setZ(i, 0.03 * x * (8 - x) - 0.03 * y * y); } ala.computeVertexNormals();
+  // ---- número pegado a la curva del abdomen ----
+  const num = s => { const g = new THREE.PlaneGeometry(1, 1, 20, 8), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const x = -0.3 + s * q.getX(i) * 5.5, a = q.getY(i) * 0.54 + 0.06, r = perfilAbe(x / ABE.largo) + 0.05; q.setXYZ(i, x, r * Math.sin(a), s * r * Math.cos(a)); } g.computeVertexNormals(); return g; };
+  const brillo = { vertexColors: true, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08, side: THREE.FrontSide };
+  return abeja = { A: A.done(), an: an.done(), tu: tu.done(), C: C.done(), ojo: ojo.done(), M: M.done(), hue: hue.done(), art: art.done(), hor: hor.done(), ru: ru.done(), ala, num: [num(1), num(-1)],
+    mat: { panel: new THREE.MeshPhysicalMaterial(brillo), plastic: std({ roughness: 0.42 }), metal: std({ metalness: 0.9, roughness: 0.3, envMapIntensity: 1.6 }), rubber: std({ roughness: 0.88 }), ala: new THREE.MeshPhysicalMaterial({ map: abeAlas, transparent: true, side: THREE.DoubleSide, depthWrite: false, roughness: 0.25, clearcoat: 0.6 }) } };
+}
+function modeloAbeja(L, team, key) {
+  const p = piezasAbeja(), root = new THREE.Group(), nada = () => new THREE.Group();
+  const put = (set, padre, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); for (const [f, q] of Object.entries(set)) { const o = new THREE.Mesh(q, p.mat[f]); o.castShadow = o.receiveShadow = true; g.add(o); } padre.add(g); return g; };
+  const cuerpo = new THREE.Group(); cuerpo.position.set(...ABE.cuerpo, 0); root.add(cuerpo); put(p.A, cuerpo); for (const g of p.num) { const o = new THREE.Mesh(g, numeroAbeja(L.n, team)); o.receiveShadow = true; cuerpo.add(o); }
+  const anillos = [1, 0.86].map(e => { const g = put(p.an, root); g.scale.set(e, e, e); return g; }), tubo = put(p.tu, root), cabeza = put(p.C, root), mand = put(p.M, cabeza, -0.25, -0.3, 0);
+  const ojos = [1, -1].map(s => put(p.ojo, cabeza, 1.5, 1.85, s * 1.22)), alas = [1, -1].map(s => { const g = new THREE.Group(), o = new THREE.Mesh(p.ala, p.mat.ala); o.castShadow = true; o.renderOrder = 3; o.rotation.set(0, 0, 0); g.add(o); g.position.set(-0.7, 4.15, s * 1.35); g.userData.s = s; cuerpo.add(g); return g; });
+  const patas = ABE.patas.flatMap(([hx, hz, fx, fz]) => [1, -1].map(s => ({ hx, hz: s * hz, x: fx, z: s * fz, a: 0, g: 0, l: 0, h1: put(p.hue, root), h2: put(p.hue, root), j: put(p.art, root), j2: put(p.art, root), f: put(p.hor, root, fx, 1.5, s * fz), r: null })));
+  for (const q of patas) q.r = put(p.ru, q.f);
+  const B = { cuerpo, anillos, tubo, cabeza, mand, ojos, alas, patas, t: 0, golpe: 0, n: 0, mira: 0, mz: 0, pose: [...ABE.normal], bob: 0 };
+  const V = { sus: nada(), x: 0, z: 0, vx: 0, vz: 0, n: 0, pv: null, ax: 0, az: 0, U: { uFlash: { value: 0 } }, B, girar() { if (!V.juego) { B.t += 1 / 60; ponAbeja(B, 0, 0, 0, 0, 1 / 60, 0.25); } }, luces() {}, soltar() {} };   // en el menú solo respira y mueve las alas
+  ponAbeja(B, 0, 0, 0, 0, 0, 0);
+  return { key, root, turret: nada(), barrel: nada(), fly: nada(), roller: nada(), feed: nada(), wheels: [], arm: null, tray: null, led: null, tambor: null, vivo: V, soltar() {} };
+}
+const _a1 = new THREE.Vector3(), _a2 = new THREE.Vector3(), _a3 = new THREE.Vector3(), _a4 = new THREE.Vector3(), _aq = new THREE.Vector3(0, 1, 0), _ax = new THREE.Vector3(1, 0, 0);
+// rodilla: hacia arriba y hacia afuera, con los dos huesos del mismo largo
+function rodilla(a, b, l, out) { const d = _a4.copy(b).sub(a), D = d.length(), h = Math.sqrt(Math.max(0.04, l * l - D * D / 4)); d.divideScalar(D); out.set(0, 1, 0).addScaledVector(d, -d.y).normalize(); return out.multiplyScalar(h).add(a).addScaledVector(d, D / 2); }
+function enCuerpo(B, x, y, z, out) { return out.set(x, y, z).applyQuaternion(B.cuerpo.quaternion).add(B.cuerpo.position); }
+// c: 1 cabeza en el piso, 0 normal, -1 cuello estirado para tirar
+// f: cuánto se para hacia la flor; sa: sacando de la flor
+function ponAbeja(B, c, hood, vx, vz, dt, vuela, w = 0, f = 0, sa = false) {
+  const N = ABE.normal, O = c > 0 ? sa ? ABE.sacar : ABE.comer : ABE.tirar, e = Math.abs(c), k = e * e * (3 - 2 * e), P = B.pose, kf = f * f * (3 - 2 * f) * (1 - k); for (let i = 0; i < 6; i++) P[i] = N[i] + (O[i] - N[i]) * k + (ABE.flor[i] - N[i]) * kf;
+  if (c < 0) P[3] = k * (hood || 55) * PI / 180 * 0.72;
+  const resp = Math.sin(B.t * 2.2) * 0.07 * (1 - k) + B.bob; B.golpe = Math.max(0, B.golpe - dt * 6);
+  B.cuerpo.position.y = ABE.cuerpo[1] + resp + P[5]; B.cuerpo.rotation.set(B.incX || 0, 0, ABE.incl + P[2] + (B.incZ || 0));
+  const hx = P[0], hy = P[1] + resp * (c > 0 ? 0 : 1.2); B.cabeza.position.set(hx, hy, 0); B.cabeza.rotation.z = P[3] + (B.incZ || 0) + B.golpe * (c < 0 ? 0.12 : 0.08); B.mand.rotation.z = -(P[4] + (c > 0 ? -0.6 * Math.sin(B.golpe * PI) : 0.25 * B.golpe));
+  // cuello: del frente del abdomen a la nuca
+  enCuerpo(B, 3.6, 0, 0, _a1); _a2.set(hx - 0.9, hy, 0); const d = _a3.copy(_a2).sub(_a1), D = Math.max(0.01, d.length()); d.divideScalar(D); B.tubo.position.copy(_a1); B.tubo.quaternion.setFromUnitVectors(_ax, d); B.tubo.scale.set(D, 1, 1);
+  B.anillos.forEach((g, i) => { g.position.copy(_a1).addScaledVector(d, i ? Math.min(D * 0.62, 2.1) : 0.1); g.quaternion.copy(B.tubo.quaternion); });
+  B.mira += (clamp(-w * 0.16, -0.45, 0.45) - B.mira) * Math.min(1, dt * 8); for (const [i, o] of B.ojos.entries()) o.rotation.set(0, (i ? 0.1 : -0.1) + B.mira * -1, -0.12 - (c > 0 ? 0.35 * k : 0));
+  for (const g of B.alas) { const s = g.userData.s, f = Math.sin(B.t * 62) * vuela; g.rotation.set(0, 0, 0); g.rotation.order = 'YXZ'; g.rotation.y = PI + s * 0.62; g.rotation.x = -s * (0.5 + f * 0.75); g.rotation.z = 0.92 + f * 0.1; }
+  for (const q of B.patas) {
+    const ux = vx + w * q.z, uz = vz - w * q.x, v = Math.hypot(ux, uz);
+    if (v > 1.5) { let a = Math.atan2(-uz, ux), g = wrap(a - q.a), m = 1; if (Math.abs(g) > PI / 2) { g = wrap(g + PI); m = -1; } q.a = wrap(q.a + g * Math.min(1, dt * 22)); q.g -= m * v / 1.5 * dt; }
+    q.f.rotation.y = q.a; q.r.rotation.z = q.g;
+    const u = (q.hx - ABE.cuerpo[0]) / ABE.largo, R = perfilAbe(u) + 0.15, y0 = -Math.sqrt(Math.max(0, R * R - q.hz * q.hz)); enCuerpo(B, u * ABE.largo, y0, q.hz, _a1); _a2.set(q.x, 4.15, q.z); if (!q.l) q.l = _a1.distanceTo(_a2) * 0.57;
+    rodilla(_a1, _a2, Math.max(q.l, _a1.distanceTo(_a2) * 0.555), _a3); q.j.position.copy(_a3); q.j2.position.copy(_a2);
+    for (const [h, a, b] of [[q.h1, _a1, _a3], [q.h2, _a3, _a2]]) { const v3 = _a4.copy(b).sub(a), l = v3.length(); h.position.copy(a); h.quaternion.setFromUnitVectors(_aq, v3.divideScalar(l)); h.scale.set(1, l, 1); }
+  }
+}
+function animAbeja(r, dt, vx, vz, w) {
+  const V = r.vivo, B = V.B, v = Math.hypot(vx, vz); V.juego = true; if (!(dt >= 0)) return; B.t += dt;
+  if (r.held.length !== B.n) { B.golpe = 1; B.n = r.held.length; }
+  B.incZ = V.x * 2.2; B.incX = -V.z * 2.2; B.vu = (B.vu || 0) + (clamp(v / 55 + Math.abs(w) / 8, 0.12, 0.75) - (B.vu || 0)) * Math.min(1, dt * 5);
+  ponAbeja(B, r.cab || 0, r.hood, vx, vz, dt, B.vu, w, r.flor, r.pokeT > 0);
+}
+// las 4 pelotas van dentro del abdomen y se mueven con él
+const PANZA = [[1.7, 0.9, 0], [-0.5, -0.9, 1.85], [-0.5, -0.9, -1.85], [-1.6, 1.5, 0]];
+function puestoAbeja(r, i) { const B = r.vivo?.B, q = PANZA[i] || PANZA[3]; if (!B) return [q[0] - 2.5, q[1] + 8.9, q[2]]; enCuerpo(B, ...q, _a1); return [_a1.x, _a1.y, _a1.z]; }
+
+// ---- física: la forma de verdad (por debajo de la panza y entre las patas las pelotas pasan) ----
+function cuerpoAbeja(r, body, part) {
+  const D = RAPIER.ColliderDesc, hull = p => part(D.convexHull(new Float32Array(p.flat().map(v => v * IN)))), ca = Math.cos(ABE.incl), sa = Math.sin(ABE.incl), [bx0, by0] = ABE.cuerpo, pts = [];
+  for (const u of [-1, -0.85, -0.5, 0, 0.5, 0.85, 1]) for (let i = 0; i < (Math.abs(u) === 1 ? 1 : 12); i++) { const a = i * PI / 6, R = perfilAbe(u), x = u * ABE.largo, y = R * Math.cos(a); pts.push([bx0 + x * ca - y * sa, by0 + x * sa + y * ca, R * Math.sin(a)]); } r.panza = [hull(pts), hull(pts.map(([x, y, z]) => [x, y + 5.7, z]))];   // con las patas dobladas y estiradas
+  const tubo = (a, b, rad) => { const d = _a1.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]), l = d.length(), q = new THREE.Quaternion().setFromUnitVectors(_aq, d.divideScalar(l)); return part(D.capsule(l / 2 * IN, rad * IN).setTranslation((a[0] + b[0]) / 2 * IN, (a[1] + b[1]) / 2 * IN, (a[2] + b[2]) / 2 * IN).setRotation(q)); };
+  for (const [hx, hz, fx, fz] of ABE.patas) for (const s of [1, -1]) {
+    part(D.cylinder(1.5 * IN, 0.95 * IN).setTranslation(fx * IN, 1.55 * IN, s * fz * IN));                                          // rueda con su horquilla: gira, así que cuenta como un cilindro
+    const u = (hx - bx0) / ABE.largo, R = perfilAbe(u) + 0.15, x = u * ABE.largo, y = -Math.sqrt(Math.max(0, R * R - hz * hz)), a = new THREE.Vector3(bx0 + x * ca - y * sa, by0 + x * sa + y * ca, s * hz), b = new THREE.Vector3(fx, 4.15, s * fz), k = rodilla(a, b, a.distanceTo(b) * 0.57, new THREE.Vector3());
+    tubo(a.toArray(), k.toArray(), 0.35); tubo(k.toArray(), b.toArray(), 0.35);
+  }
+  // cabeza arriba (no estorba a la pelota que va saliendo de la boca) y cabeza en el piso: cachetes, nuca y casco
+  r.cabArriba = [tubo([5.2, 10, 0], [6.2, 12.6, 0], 2.9)]; r.cabArriba[0].setCollisionGroups(grp(GR.TORRE, GR.BALL));
+  const caja = (x0, x1, y0, y1, z0, z1) => part(D.cuboid((x1 - x0) / 2 * IN, (y1 - y0) / 2 * IN, (z1 - z0) / 2 * IN).setTranslation((x0 + x1) / 2 * IN, (y0 + y1) / 2 * IN, (z0 + z1) / 2 * IN));
+  r.cabAbajo = [caja(3.6, 7.6, 0.5, 5.2, 2.95, 3.4), caja(3.6, 7.6, 0.5, 5.2, -3.4, -2.95), caja(2.6, 3.4, 0.6, 5, -2.8, 2.8), caja(3.6, 8, 5.1, 6.6, -2.7, 2.7)];
+  r.cab = r.flor = 0; r.florP = r.cabOn = null; posCabeza(r);
+}
+function posCabeza(r) { const alta = r.cab < -0.5 || r.flor > 0.5; r.panza[0].setEnabled(!alta); r.panza[1].setEnabled(alta); const on = r.cab > 0.5 ? r.pokeT > 0 ? -1 : 1 : r.flor > 0.2 || r.cab < -0.3 ? -1 : 0; if (on === r.cabOn) return; r.cabOn = on; for (const c of r.cabArriba) c.setEnabled(on === 0); for (const c of r.cabAbajo) c.setEnabled(on === 1); }
+// Come por arte de magia, sin mecanismo (así lo pidió el usuario: es un personaje): las pelotas cercanas se van solas a la boca.
+// Devuelve true cuando ya llegó y se la traga. Los choques con todo lo demás siguen siendo reales
+function tragaAbeja(r, e, dir, lx, y, lz, vf, vs, c, s, q) {
+  const K = r.design.come, gx = clamp(lx, K.x0, K.x) - lx, D = Math.hypot(gx, lz) || 1; if (!dir || lx < K.x0 - 3 || D > K.d || Math.abs(lz) > K.z || y > e.r + 3 || enFlor(q)) return false;
+  if (dir > 0 && D < e.r + 2.2 && Math.abs(lz) < 2.6) return true;
+  const m = MASS[e.type] * 0.16, v = (dir > 0 ? 1.5 : -1.2), jf = m * (v * gx / D - vf), jz = m * (-v * lz / D - vs);
+  e.body.applyImpulse({ x: jf * c + jz * s, y: 0, z: -jf * s + jz * c }, true); return false;
+}
+// La boca solo jala con la cabeza ya en el piso. Para tirar tiene que levantarla primero
+function bocaAbeja(r, dir) {
+  const lleva = r.held.length > 0, tira = lleva && r.tiraT > 0, saca = !tira && r.pokeT > 0; r.tiraT = Math.max(0, (r.tiraT || 0) - DT); r.pokeT = Math.max(0, (r.pokeT || 0) - DT);
+  const o = releasePoint(r), flor = lleva && !tira && !saca && (!!r.florP || !!nearFlowerOf(o.x, o.z, 6) && !(dir > 0 && r.held.length < CAP && hayComida(r)));
+  const q = tira ? -1 : saca ? 1 : flor ? 0 : dir > 0 && r.held.length < CAP || dir < -0.5 ? 1 : 0;
+  r.cab = (r.cab || 0) + clamp(q - (r.cab || 0), -7 * DT, 7 * DT); r.flor = (r.flor || 0) + clamp((flor && Math.abs(r.cab) < 0.5 ? 1 : 0) - (r.flor || 0), -5 * DT, 5 * DT); posCabeza(r);
+  if (r.florP && (r.flor >= 1 || !lleva || tira)) { const k = r.florP; r.florP = null; if (r.flor >= 1 && !net.guest) depositFlower(r, k); }
+  return dir && !saca && !flor && r.cab > 0.9;
+}
+// ¿hay una pelota que se pueda comer cerca de la boca? Si la hay, junto a una flor primero come
+function hayComida(r) {
+  const p = poseOf(r), c = Math.cos(p.yaw), s = Math.sin(p.yaw);
+  return els.some(e => { if (!e.body) return false; const q = posOf(e), dx = q.x - p.x, dz = q.z - p.z, lx = dx * c - dz * s, lz = dx * s + dz * c; return lx > 4 && lx < 17 && Math.abs(lz) < 6.5 && q.y < e.r + 3 && !enFlor(q) && !illegalFor(r, e, q); });
+}
+const enFlor = q => FLOWERS.some(f => Math.hypot(f.x - q.x, f.z - q.z) < 3);                                // dentro del tubo: no se toca, para eso está el botón de sacar
+// personajes de la animación: cada uno con su cuerpo, modelo y movimientos
+const BICHOS = { 1: { cuerpo: cuerpoAbeja, modelo: modeloAbeja, anim: animAbeja, puesto: puestoAbeja, boca: bocaAbeja, entra: a => [5, 6.5, a[2] * 0.3] } };
+// =====================================================================
+// Rampa «push back» para sacar POLLEN de las flores, como la que usan equipos reales (14343, 19705, 25620, Offset Robotics):
+// dos brazos al frente bajan una cuña que se mete debajo de la pelota de abajo; la levanta y los rodillos se la llevan.
+// No hay nada automático: la columna cae sola sobre la cuña y sale lo que alcance el rodillo. x desde el frente del chasis.
+// =====================================================================
+const RAMPA = { perfil: [[4.8, 0.06], [4.8, 0.12], [4, 1], [0.2, 0.3], [0.2, 0.06]], ancho: 3.4, lado: 2.6, eje: [0.1, 7.4], bis: [2.4, 0.45] };
+const conRampa = r => !r.design.kit && !r.design.bicho;
+function cuerpoRampa(r, part) {
+  const H = r.design.half, w = RAMPA.ancho, D = RAPIER.ColliderDesc, p = []; for (const z of [-w, w]) for (const [x, y] of RAMPA.perfil) p.push((H + x) * IN, y * IN, z * IN);
+  r.ramC = [part(D.convexHull(new Float32Array(p))), ...[-1, 1].map(s => { const q = []; for (const z of [w, w + 0.25]) for (const [x, y] of [[0, 0.1], [4.4, 0.1], [4.4, 1.5], [0, 3.4]]) q.push((H + x) * IN, y * IN, s * z * IN); return part(D.convexHull(new Float32Array(q))); })];   // cuña y los dos brazos, que no dejan salir las pelotas de lado
+  for (const c of r.ramC) c.setEnabled(false); r.ram = r.ramV = 0; r.ramOn = r.baja = false;
+}
+// para bajar o subir necesita espacio al frente: no atraviesa flores, paredes, colmenas ni robots; se baja antes de llegar
+function cabeRampa(r) {
+  const t = r.body.translation(), q = r.body.rotation(), lx = (r.design.half + 4.9) * IN, y = 8 * IN, yw = poseOf(r).yaw;
+  return !world.intersectionWithShape({ x: t.x + lx * Math.cos(yw), y, z: t.z - lx * Math.sin(yw) }, q, new RAPIER.Cuboid(4 * IN, 5.5 * IN, 3.4 * IN), undefined, undefined, undefined, r.body, c => !(c.collisionGroups() >>> 16 & GR.BALL));
+}
+function rampaStep(r) {
+  r.pokeT = Math.max(0, (r.pokeT || 0) - DT); const quiere = r.pokeT > 0;
+  if (quiere !== !!r.baja && r.ram === (r.baja ? 1 : 0) && cabeRampa(r)) r.baja = quiere;
+  r.ram = clamp(r.ram + (r.baja ? DT : -DT) * 2.2, 0, 1);
+  const on = r.ram > 0.6; if (on !== r.ramOn) { r.ramOn = on; for (const c of r.ramC) c.setEnabled(on); }
+  if (on) for (const c of r.ramC) c.setTranslationWrtParent({ x: 0, y: -ROBOT_Y * IN - (1 - r.ram) / 0.4 * 1.4 * IN, z: 0 });
+  return quiere && r.ram > 0.95;
+}
+// en una flor solo se puede sacar POLLEN por abajo (G418)
+const nectarEnFlor = (e, q) => e.type !== 'pollen' && FLOWERS.some(f => Math.hypot(f.x - q.x, f.z - q.z) < 3);
+function bajaRampa(r) {
+  r.pokeT = 0.5; if (!r.human) return;
+  if (r.held.length >= CAP) toast('Ya llevas 4 (G407)'); else if (!r.baja && r.ram === 0 && !cabeRampa(r)) toast('Aléjate un poco, baja la rampa y avanza');
+}
+function piezaRampa() {                                       // dibujada abajo, con el origen en el eje
+  const b = new Build(), [ex, ey] = RAMPA.eje, w = RAMPA.ancho, A = '#f2c400', two = f => { f(1); f(-1); }, q = (x, y) => [x - ex, y - ey];
+  const c = new Build(); c.add(ext(RAMPA.perfil.map(([x, y]) => [x - RAMPA.bis[0], y + 0.02 - RAMPA.bis[1]]), 2 * w - 0.2, [], 0.04), 'plastic', A);   // la cuña va en bisagra
+  two(s => { const z = s * (w + 0.1); b.add(ext([q(-0.45, ey + 0.3), q(0.4, ey + 0.5), q(2.9, 1.25), q(2.8, 0.35), q(1.9, 0.35), q(1.5, 1.3)], 0.16, [circ(0, 0, 0.14), circ(0.75, -2.2, 0.16), circ(1.4, -4.2, 0.16)], 0.02), 'metal', '#aeb4ba', at(0, 0, z)); b.add(rod(0.42, 0.34, 14), 'plastic', '#17181b', at(0, 0, s * (w + 0.32))); });
+  b.add(rod(0.16, 2 * w + 1, 10), 'metal', '#8b9198', at(0, 0, 0)); return [b, c];
+}
+// guardada: los brazos quedan parados y la cuña plegada contra ellos; baja girando hacia adelante
+function giraRampa(r, dt = 0) {
+  r.ramV = clamp((r.ramV || 0) + (r.baja ? dt : -dt) * 2.2, 0, 1); const t = r.ramV, k = 1 - t * t * (3 - 2 * t); r.ramG.rotation.z = 2.75 * k; r.ramG.userData.cu.rotation.z = (Math.PI / 2 - 2.75) * k;
+}
+function ponRampa(X, put, sus, d) {
+  const [x, y] = RAMPA.eje, g = put(X.K, sus, d.half + x, y); g.userData.cu = put(X.Q, g, RAMPA.bis[0] - x, RAMPA.bis[1] - y); giraRampa({ ramG: g }); return g;
+}
 function makeRobotBody(r) {
   if (r.body) world.removeRigidBody(r.body);
   const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().enabledTranslations(true, false, true).enabledRotations(false, true, false)
     .setTranslation(0, -20, 0).setCanSleep(false).setAdditionalSolverIterations(8));
   const H = r.design.half, MB = mouthBack(r.design);
-  world.createCollider(RAPIER.ColliderDesc.cuboid(H * IN, 5.75 * IN, H * IN).setTranslation(0, (6.25 - ROBOT_Y) * IN, 0)   // de 0.5 a 12 in del piso
+  world.createCollider((r.design.redondo ? RAPIER.ColliderDesc.cylinder(5.75 * IN, H * IN) : RAPIER.ColliderDesc.cuboid(H * IN, 5.75 * IN, H * IN)).setTranslation(0, (6.25 - ROBOT_Y) * IN, 0)   // de 0.5 a 12 in del piso
     .setMass(r.design.mass).setFriction(0).setFrictionCombineRule(RAPIER.CoefficientCombineRule.Min).setRestitution(0)
     .setCollisionGroups(grp(GR.ROBOT, GR.BASE | GR.ROBOT)), body);
   const part = desc => world.createCollider(desc.setDensity(0).setFriction(0.15).setFrictionCombineRule(RAPIER.CoefficientCombineRule.Min)
@@ -3517,6 +3720,7 @@ function makeRobotBody(r) {
   const box = (x0, x1, y0, y1, z0, z1) => part(RAPIER.ColliderDesc.cuboid((x1 - x0) / 2 * IN, (y1 - y0) / 2 * IN, (z1 - z0) / 2 * IN)
     .setTranslation((x0 + x1) / 2 * IN, (y0 + y1) / 2 * IN, (z0 + z1) / 2 * IN));
   if (r.design.kit) { cuerpoKit(r, body, part, box); r.body = body; return; }
+  if (r.design.bicho) { BICHOS[r.design.bicho].cuerpo(r, body, part); r.body = body; return; }
   box(-H, MB, 0.4, 12.4, -H, H);            // chasis detrás de la boca
   box(MB, H - 1.5, 7.2, 12.4, -H, H);       // tapa sobre la boca
   world.createCollider(RAPIER.ColliderDesc.capsule(3 * IN, 3.5 * IN).setTranslation(-1 * IN, 11 * IN, 0).setDensity(0).setFriction(0.15).setFrictionCombineRule(RAPIER.CoefficientCombineRule.Min)
@@ -3528,6 +3732,7 @@ function makeRobotBody(r) {
       for (const y of [0.4, 7.2]) pts.push(x * IN, y * IN, s * z * IN);
     part(RAPIER.ColliderDesc.convexHull(new Float32Array(pts)));
   }
+  cuerpoRampa(r, part);
   r.body = body;
 }
 const ROBOT_DEFS = [
@@ -4149,7 +4354,7 @@ function drawArc(n) {
   const r = plr(n), { dots, end } = arcs[n];
   const on = cfg.showArc && st && isPlayer(n) && r.human && r.plan && RUNNING.includes(st.phase) && r.held.length > 0;
   dots.visible = end.visible = !!on; if (!on) return;
-  const { sol, type } = r.plan, p = poseOf(r), lv = r.body.linvel(), o = muzzle(p, r.shotYaw, r.design.kit), c = Math.cos(r.shotYaw), s = Math.sin(r.shotYaw);
+  const { sol, type } = r.plan, p = poseOf(r), lv = r.body.linvel(), o = muzzle(p, r.shotYaw, r.design.kit || r.design.boca), c = Math.cos(r.shotYaw), s = Math.sin(r.shotYaw);
   const path = []; fly(o, r.shotYaw, sol.th, sol.v, { x: lv.x, z: lv.z }, type, c, -s, 400, path);
   const hit = castPath(path, type, 4), m = hit ? hit.i : path.length - 1;
   const step = Math.max(3, Math.ceil(m / 56)), off = Math.floor(performance.now() / 45) % step; let k = 0;
@@ -4225,7 +4430,7 @@ function mouthOf(team, state) {
   return { sgn, x: pv[0], y: pv[1] + MOUTH.N[0] * MOUTH.n + MOUTH.S[0] * MOUTH.s, z: sgn * (MOUTH.N[1] * MOUTH.n + MOUTH.S[1] * MOUTH.s) };
 }
 // punto de salida de la pelota (in) para un robot en p que dispara hacia yaw
-function muzzle(p, yaw, K) { if (K) { const c = Math.cos(yaw), s = Math.sin(yaw), l = K.sz || 0; return { x: p.x + c * K.sx - s * l, y: K.sy, z: p.z - s * K.sx - c * l }; } return { x: p.x - Math.cos(p.yaw) + Math.cos(yaw) * 3, y: SHOT_Y, z: p.z + Math.sin(p.yaw) - Math.sin(yaw) * 3 }; }
+function muzzle(p, yaw, K = p.K) { if (K) { const c = Math.cos(yaw), s = Math.sin(yaw), l = K.sz || 0; return { x: p.x + c * K.sx - s * l, y: K.sy, z: p.z - s * K.sx - c * l }; } return { x: p.x - Math.cos(p.yaw) + Math.cos(yaw) * 3, y: SHOT_Y, z: p.z + Math.sin(p.yaw) - Math.sin(yaw) * 3 }; }
 // Vuelo con las mismas fuerzas que usa la física. Termina al recorrer `dist` in en la dirección (hx, hz), o al caer al piso.
 const _a = [0, 0, 0], _v = [0, 0, 0];
 function fly(o, yaw, th, v, rv, type, hx, hz, dist, path) {
@@ -4323,6 +4528,7 @@ const shotSigma = (r, speed) => (r.stats.spread + r.stats.spreadMove * (r.design
 // que tiene más probabilidad de entrar sin chocar antes. Si ninguno puede entrar, tira igual hacia la colmena y rebota.
 function solveShot(r, p, type) {
   if (r.design.kit) return tiroKit(r, p, type);
+  p.K = r.design.boca;
   const state = hiveTarget(r.team), M = mouthOf(r.team, state);
   const lv = r.body.linvel(), rv = { x: lv.x, z: lv.z }, sigma = shotSigma(r, Math.hypot(lv.x, lv.z) / IN);
   const vMax = rpmToV(r, r.design.rpmMax * (r.bat ? Math.min(1, r.bat.k) : 1)) * (type === 'pollen' ? 1 : NECTAR_EFF);
@@ -4393,7 +4599,7 @@ function launch(r, pollenOnly = false) {
   const lv = r.body.linvel(), sigma = shotSigma(r, Math.hypot(lv.x, lv.z) / IN);
   const v = rpmToV(r, r.rpm) * (1 + gauss() * sigma * 0.4) * (e.type === 'pollen' ? 1 : NECTAR_EFF);
   const yaw = r.shotYaw + gauss() * sigma, th = clamp(r.hood * Math.PI / 180 + gauss() * sigma, 0.2, 1.52);
-  const dx = Math.cos(yaw), dz = -Math.sin(yaw), o = muzzle(p, yaw, r.design.kit);
+  const dx = Math.cos(yaw), dz = -Math.sin(yaw), o = muzzle(p, yaw, r.design.kit || r.design.boca);
   const vel = [dx * Math.cos(th) * v / IN + lv.x / IN, Math.sin(th) * v / IN, dz * Math.cos(th) * v / IN + lv.z / IN];
   const w = spinFor(dx, dz, v, e.r);
   addBody(e, o.x, o.y, o.z, vel, { x: w[0], y: w[1], z: w[2] });
@@ -4415,6 +4621,7 @@ function depositFlower(r, kind) {
   const i = r.held.findIndex(e => kind === 'pollen' ? e.type === 'pollen' : e.type !== 'pollen');
   if (r.design.flowers === false) { if (r.human) toast('Este robot no tiene mecanismo de flores: lanza a la colmena'); return false; }
   if (i < 0) { if (r.human) toast(kind === 'pollen' ? 'No llevas POLLEN' : 'No llevas NECTAR'); return false; }
+  if (r.design.bicho && r.flor < 1) { r.florP = kind; return false; }
   const e = r.held[i];
   const rp = releasePoint(r);
   const f = nearFlowerOf(rp.x, rp.z, 6);
@@ -4425,16 +4632,23 @@ function depositFlower(r, kind) {
   }
   r.held.splice(i, 1);
   const lv = r.body.linvel();
-  addBody(e, rp.x, RELEASE.y, rp.z, [lv.x / IN, 0, lv.z / IN]);   // la suelta el mecanismo: cae con física
+  const E = r.design.escupe, yw = poseOf(r).yaw, av = E ? releaseX(r.design) - E.x : 0, vh = E ? av / (2 * E.vy * IN / G) : 0;   // la abeja la escupe y cae en arco al tubo
+  if (E) addBody(e, rp.x - Math.cos(yw) * av, E.y, rp.z + Math.sin(yw) * av, [lv.x / IN + Math.cos(yw) * vh, E.vy, lv.z / IN - Math.sin(yw) * vh]);
+  else addBody(e, rp.x, RELEASE.y, rp.z, [lv.x / IN, 0, lv.z / IN]);   // la suelta el mecanismo: cae con física
   e.fromHive = false;
   if (r.human) SFX.drop();
   return true;
 }
 function retrieveFlower(r) {
   if (r.design.kit?.rev) { r.pokeT = 0.5; return; }
-  const p = poseOf(r);
+  const p = poseOf(r); if (conRampa(r)) { bajaRampa(r); return; }
   let f = null; for (const fl of FLOWERS) if (Math.hypot(fl.x - p.x, fl.z - p.z) < r.design.half * 1.42 + 7) f = fl;
   if (!f) { toast('Acércate a una flor'); return; }
+  if (r.design.bicho) {
+    const dx = f.x - p.x, dz = f.z - p.z, c = Math.cos(p.yaw), s = Math.sin(p.yaw), lx = dx * c - dz * s, lz = dx * s + dz * c;
+    if (Math.abs(lx - releaseX(r.design)) > 3 || Math.abs(lz) > 4) { toast('Ponte de frente y pegado a la flor'); return; }
+    r.pokeT = 0.45;
+  }
   if (r.design.kit) {                                         // solo la saca si la flor queda frente al intake
     const dx = f.x - p.x, dz = f.z - p.z, c = Math.cos(p.yaw), s = Math.sin(p.yaw), lx = dx * c - dz * s, lz = dx * s + dz * c;
     if (lx < 8 || lx > 13.5 || Math.abs(lz) > 5) { toast('Pon el intake de frente y pegado a la flor'); return; }
@@ -4482,24 +4696,27 @@ function illegalFor(r, e, q) {                              // en práctica el s
 }
 function intakeStep(r, p, dir) {                            // dir: 1 recoge, -1 expulsa
   if (r.design.kit) return intakeKit(r, p, dir);
+  if (r.design.bicho && !BICHOS[r.design.bicho].boca(r, dir)) return;
+  if (conRampa(r) && rampaStep(r) && dir >= 0 && r.held.length < CAP) { dir = 1; r.rollDir = 1; }
   const c = Math.cos(p.yaw), s = Math.sin(p.yaw), W = r.design.intakeW / 2, inner = mouthHalf(r.design), RX = rollerX(r.design), MB = mouthBack(r.design);
   const lv = r.body.linvel(), av = r.body.angvel().y, reach = ROLLER.r + 2;
   for (const e of els) {
     if (!e.body) continue;
     const t = e.body.translation(), dx = t.x / IN - p.x, dz = t.z / IN - p.z;
-    if (Math.abs(dx) > 15 || Math.abs(dz) > 15) continue;
+    if (Math.abs(dx) > 24 || Math.abs(dz) > 24) continue;
     const q = { x: t.x / IN, y: t.y / IN, z: t.z / IN };
     const lx = dx * c - dz * s, lz = dx * s + dz * c;
-    if (Math.abs(lz) > W + e.r * 0.6 || lx < MB || lx > RX + reach) continue;
+    const bicho = r.design.bicho; if (!bicho && (Math.abs(lz) > W + e.r * 0.6 || lx < MB || lx > RX + reach)) continue;
     const full = r.held.length >= CAP, bad = illegalFor(r, e, q);
-    const d = !dir ? 0 : full || bad ? -1 : dir;
+    const d = !dir ? 0 : full || bad || nectarEnFlor(e, q) ? -1 : dir;
     // velocidad de la pelota respecto al robot
     const bv = e.body.linvel();
     const rx = bv.x - lv.x - av * dz * IN, rz = bv.z - lv.z + av * dx * IN;
     const vf = rx * c - rz * s, vs = rx * s + rz * c, vy = bv.y;
+    const traga = bicho && tragaAbeja(r, e, dir > 0 && (full || bad) ? 0 : dir, lx, q.y, lz, vf, vs, c, s, q);
     const gx = lx - RX, gy = q.y - ROLLER.y, gap = Math.hypot(gx, gy), pen = ROLLER.r + e.r - gap;
     const m = MASS[e.type];
-    if (pen > 0 && gap > 0.1) {
+    if (!bicho && pen > 0 && gap > 0.1) {
       const nx = gx / gap, ny = gy / gap, tx = ny, ty = -nx;                  // tangente: por abajo, hacia adentro
       const jn = Math.max(0, ROLL_K * pen * IN - ROLL_C * (vf * nx + vy * ny)) * DT;
       const surf = rollerSpeed(r) * (d > 0 ? 1 : d < 0 ? -0.35 : 0);
@@ -4512,7 +4729,7 @@ function intakeStep(r, p, dir) {                            // dir: 1 recoge, -1
     }
     if (net.guest) continue;                                  // quién la tomó lo decide el anfitrión
     // ya pasó el rodillo y está dentro de la boca: la toma la banda y sube al cargador
-    if (d > 0 && lx < r.design.half - 3 && Math.abs(lz) < inner && q.y < e.r + 2.2) {
+    if (bicho ? traga : d > 0 && lx < r.design.half - 3 && Math.abs(lz) < inner && q.y < e.r + 2.2) {
       if (e.type === OTHER[r.team]) warn('G408', `${r.label} controla NECTAR rival`);
       if (e.fromHive) { warn('G409', 'atrapar lo que suelta la colmena'); e.fromHive = false; }
       if (st.phase === 'auto' && q.x * SIDE[r.team] < 0 && !st.g402[r.team]) {
@@ -4557,7 +4774,7 @@ function localOf(h, q) {
 }
 function inBox(l, b) { return l.x > b.x0 && l.x < b.x1 && l.y > b.y0 && l.y < b.y1 && l.z > b.z0 && l.z < b.z1; }
 function ballsInUpCell(h) { const b = upBox(h); if (!b) return []; return els.filter(e => e.body && inBox(localOf(h, posOf(e)), b)); }
-const hiveComMm = () => net.guest ? net.com : cupM ? 28 : cfg.hiveCom;
+const hiveComMm = () => net.guest ? net.com : cupM ? 33 : cfg.hiveCom;
 const tipText = team => `¡HIVE TIP ${TEAM_NAME[team]}! +20` + (me && me.team === team ? ` · ahora la celda abre ${openSideWord(team)}` : '');
 const holdTorque = () => HIVE_MASS * G * (hiveComMm() / 1000) * Math.sin(STOP / 2);
 function hiveUpdate(h) {
@@ -5054,7 +5271,8 @@ function simStep(inp) {
       const freeAim = r.human && !r.design.turret && (!opt.aimAssist || cmd.handTurn);   // apuntas tú: sale hacia donde mires
       const aimed = freeAim || r.aimErr < AIM_TOL;
       const waitOk = r.human && !opt.waitReady ? true : r.ready && aimed;
-      if (waitOk && r.rpm > 200) {
+      if (r.design.bicho) r.tiraT = 0.35;
+      if (waitOk && r.rpm > 200 && !(r.design.bicho && r.cab > -0.9)) {
         if (launch(r, cmd.pollenOnly)) { r.launchCd = Math.max(r.launchCd, -DT) + 1 / r.stats.rate - 1e-6; if (r === me) logEvent('launch'); } else r.launchCd = 0.25;
       }
     }
@@ -5196,21 +5414,22 @@ function syncVisuals(dt) {
     r.roller.rotation.z += dt * (r.rollDir || 0) * rollerSpeed(r) * 8; animRobot(r, p, dt);
     const c = Math.cos(p.yaw), s = Math.sin(p.yaw);
     r.held.forEach((e, i) => {
-      const S = r.design.kit ? puestoKit(r, i) : SLOTS[i] || SLOTS[3];
+      const S = r.design.bicho ? BICHOS[r.design.bicho].puesto(r, i) : r.design.kit ? puestoKit(r, i) : SLOTS[i] || SLOTS[3];
       e.vis = e.vis || [...S];                              // al disparar, las demás avanzan en el cargador
       if (e.tr < 1 && e.from) {
-        const u = e.tr, a = e.from, b = r.design.kit?.rev ? [6.2, 3.7, a[2]] : r.design.kit ? [3.6, 5.4, a[2] * 0.7] : [2.4, 4.8, a[2] * 0.4];
+        const u = e.tr, a = e.from, b = r.design.bicho ? BICHOS[r.design.bicho].entra(a, r) : r.design.kit?.rev ? [6.2, 3.7, a[2]] : r.design.kit ? [3.6, 5.4, a[2] * 0.7] : [2.4, 4.8, a[2] * 0.4];
         for (let k = 0; k < 3; k++) e.vis[k] = (1 - u) * (1 - u) * a[k] + 2 * u * (1 - u) * b[k] + u * u * S[k];
       } else for (let k = 0; k < 3; k++) e.vis[k] += (S[k] - e.vis[k]) * Math.min(1, dt * 14);
       let [lx, ly, lz] = e.vis; if (r.vivo) { const V = r.vivo; ly += lx * V.x + lz * V.z; lx -= ly * V.x; lz -= ly * V.z; }
       e.mesh.position.set(p.x + lx * c + lz * s, ly, p.z - lx * s + lz * c);
+      const talla = r.design.bicho && BICHOS[r.design.bicho].talla; if (talla) { const m = e.mesh.scale; m.setScalar(m.x + (R[e.type] * talla(r) - m.x) * Math.min(1, dt * 12)); }
     });
   }
   for (const h of Object.values(hives)) if (h.node) h.node.rotation.x = h.angle;
   for (const e of els) if (e.body) {
     const t = e.body.translation(), q = e.body.rotation(), bv = e.body.linvel(), lag = paused ? 0 : acc;
     e.mesh.position.set((t.x + bv.x * lag) / IN, (t.y + bv.y * lag) / IN, (t.z + bv.z * lag) / IN);
-    e.mesh.quaternion.set(q.x, q.y, q.z, q.w);
+    e.mesh.quaternion.set(q.x, q.y, q.z, q.w); if (e.mesh.scale.x !== R[e.type]) e.mesh.scale.setScalar(Math.min(R[e.type], e.mesh.scale.x + dt * 9));   // recupera su tamaño al salir del pico
     if (net.guest && e.off) { const k = Math.exp(-dt * 12), m = e.mesh.position; for (let j = 0; j < 3; j++) e.off[j] *= k; m.set(m.x + e.off[0], Math.max(e.r, m.y + e.off[1]), m.z + e.off[2]); }
   }
   for (const n of [0, 1]) {
@@ -5416,7 +5635,7 @@ function buildMenu() {
   const fam = k => DESIGNS[k]?.base || k, ele = designFor(cfg[dk]);
   cards.innerHTML = [...Object.entries(DESIGNS).filter(([, d]) => !d.base).map(([k, d]) => fam(cfg[dk]) === k ? [cfg[dk], ele] : [k, d]), [shopK, designFor(shopK)]].map(([k, d]) => `<button class="dcard${k === cfg[dk] ? ' on' : ''}" data-k="${k}" aria-pressed="${k === cfg[dk]}">
     <span class="shot"></span><b>${d.name.split(' (')[0]}</b>
-    <small>${d.drive === 'tank' ? 'Tanque' : 'Mecanum'}, ${tamano(d.half)}, ${d.turret ? 'torreta' : 'lanzador fijo'}</small></button>`).join('');
+    <small>${d.tipo || (d.drive === 'tank' ? 'Tanque' : 'Mecanum')}, ${tamano(d.half)}, ${d.turret ? 'torreta' : 'lanzador fijo'}</small></button>`).join('');
   const tm = cleanTeam(cfg.team), two2 = dk === 'design2'; thumbQ.length = 0;
   for (const [id, k] of [['teamNum', 'n'], ['teamA', 'a'], ['teamB', 'b']]) { $(id).value = tm[k]; $(id).onchange = e => { cfg.team = cleanTeam({ ...cleanTeam(cfg.team), [k]: e.target.value }); saveCfg(); buildMenu(); if (!net.on && robots[0].mesh) buildRobotMesh(robots[0]); }; }
   cards.querySelectorAll('.dcard').forEach(b => robotThumb(b.querySelector('.shot'), b.dataset.k, designFor(b.dataset.k).style || styleFor(net.on ? cfg.netLevel : levelOf(cfg.robot), !two2), two2 ? AI_TEAM.r2 : tm));
@@ -5472,7 +5691,7 @@ function updateTouchUi() {
   $('touch').style.display = on ? 'block' : 'none';
   $('stickL').style.display = tapMode() ? 'none' : '';
   $('touch').style.setProperty('--ts', cfg.touchSize); $('touch').classList.toggle('swap', cfg.touchSwap); $('zonaL').style.display = tapMode() ? 'none' : '';
-  $('touch').classList.toggle('autoin', cfg.intakeMode === 'auto'); $('touch').classList.toggle('sinflor', me?.design?.flowers === false); $('touch').classList.toggle('saca', !!me?.design?.kit);
+  $('touch').classList.toggle('autoin', cfg.intakeMode === 'auto'); $('touch').classList.toggle('sinflor', me?.design?.flowers === false); $('touch').classList.toggle('saca', true);
 }
 function showMenu(sub, canResume = false) {
   cupClose();
@@ -5776,7 +5995,7 @@ function frame(t, hidden = false) {
 // corre la misma física por adelantado con sus propios controles, para que manejar se sienta inmediato, y con cada foto
 // corrige el error respecto a lo que tenía en ese mismo instante (no respecto a lo que tiene ahora).
 // =====================================================================
-const NET_VER = 2, NET_MAX = 8, SNAP_STEPS = 4, PHASES = ['auto', 'trans', 'teleop', 'record', 'end', 'idle'];
+const NET_VER = 3, NET_MAX = 8, SNAP_STEPS = 4, PHASES = ['auto', 'trans', 'teleop', 'record', 'end', 'idle'];
 const NET_FLAGS = ['intake', 'outtake', 'launch', 'align', 'pollen', 'nectar', 'retrieve', 'slow'], DRIVES = ['field', 'robot', 'tank'];
 const SLOT_NAMES = ['Roja 1', 'Roja 2', 'Azul 1', 'Azul 2'], AI_LABELS = ['R1', 'R2', 'B1', 'B2'];
 const PEER_SRC = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', PEER_PRE = 'biobuzz3d-';
@@ -6015,7 +6234,7 @@ function snapWrite(full) {
     i16(p.x * 400); i16(p.z * 400); i16(p.yaw * 1e4); i16(v.x / IN * 100); i16(v.z / IN * 100); i16(r.body.angvel().y * 1e3);
     i16((c.vx || 0) * 100); i16((c.vz || 0) * 100); i16((c.w || 0) * 1e3);
     i16(r.rpm * 4); i16(r.rpmTarget * 4); i16(r.hood * 100); i16(wrap(r.shotYaw) * 1e4);
-    d.setInt8(o++, Math.round(r.rollDir * 100)); u8((r.human ? 1 : 0) | (r.ready ? 2 : 0) | (r.intakeOn ? 4 : 0) | (r.pokeT > 0 ? 8 : 0));
+    d.setInt8(o++, Math.round(r.rollDir * 100)); u8((r.human ? 1 : 0) | (r.ready ? 2 : 0) | (r.intakeOn ? 4 : 0) | (r.pokeT > 0 ? 8 : 0) | (r.tiraT > 0 ? 16 : 0) | (r.baja ? 32 : 0));
     for (let k = 0; k < 4; k++) u8(r.held[k] ? els.indexOf(r.held[k]) : 255);
   });
   o = SNAP_HEAD + SNAP_ROBOT * 4;
@@ -6147,7 +6366,7 @@ function guestSnap(buf) {
     }
     if (own) { r.rpm += (rpm - r.rpm) * 0.15; r.hood += (hood - r.hood) * 0.15; r.shotYaw = wrap(r.shotYaw + wrap(sy - r.shotYaw) * 0.1); }
     else { r.rpm = rpm; r.rpmTarget = tgt; r.hood = hood; r.shotYaw = sy; r.ready = !!(fl & 2); r.rollDir = roll; r.intakeOn = !!(fl & 4); r.plan = null; }
-    r.pokeT = fl & 8 ? 0.5 : 0;
+    r.pokeT = fl & 8 ? 0.5 : 0; r.baja = !!(fl & 32); if (fl & 16) r.tiraT = 0.35;
     r.nheld = hl.filter(j => j < N);
   });
   // pelotas: primero las que ya no están en la cancha
