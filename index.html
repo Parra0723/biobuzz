@@ -811,7 +811,7 @@ const START = {
 const SIDE = { red: -1, blue: 1 };          // en AUTO, el lado rojo es x<0 (columnas A-C, G402)
 const OTHER = { red: 'blue', blue: 'red' };
 const TEAM_NAME = { red: 'ROJO', blue: 'AZUL' };
-const GR = { FIELD: 1, HIVE: 2, BALL: 4, ROBOT: 8, FLOOR: 16, BASE: 32 };
+const GR = { FIELD: 1, HIVE: 2, BALL: 4, ROBOT: 8, FLOOR: 16, BASE: 32, TORRE: 64 };
 const grp = (m, f) => (m << 16) | f;
 // Pelotas (perforadas, tipo wiffle): arrastre del aire, efecto Magnus del backspin y resistencia a rodar en las baldosas.
 const BALL_K_DRAG = 0.054, BALL_K_MAGNUS = 0.0035, ROLL_DECEL = 1.18 * 0.9;   // 1/m, -, m/s²
@@ -3208,7 +3208,7 @@ function intakeKit(r, p, dir) {
     if (!e.body) continue;
     const t = e.body.translation(), dx = t.x / IN - p.x, dz = t.z / IN - p.z; if (Math.abs(dx) > 14 || Math.abs(dz) > 14) continue;
     const lx = dx * c - dz * s, lz = dx * s + dz * c, y = t.y / IN; if (lx < 4 || lx > 12 || Math.abs(lz) > 10 || y > 6) continue;
-    const full = r.held.length >= CAP, bad = illegalFor(r, e, { x: t.x / IN, y, z: t.z / IN }), cabe = e.type === 'pollen', d = full || bad ? -1 : dir;
+    const full = r.held.length >= CAP, bad = illegalFor(r, e, { x: t.x / IN, y, z: t.z / IN }), cabe = e.type === 'pollen', d = !dir ? 0 : full || bad ? -1 : dir;
     const bv = e.body.linvel(), rx = bv.x - lv.x - av * dz * IN, rz = bv.z - lv.z + av * dx * IN, vf = rx * c - rz * s, vs = rx * s + rz * c, vy = bv.y, m = MASS[e.type]; let jf = 0, jy = 0, jz = 0, toca = false;
     // rodillo de ruedas Gecko: jala por abajo hacia adentro. El NECTAR (91 mm) no cabe por la entrada: resbala
     const gx = lx - K.x, gy = y - K.y, gap = Math.hypot(gx, gy), pen = K.r + e.r - gap;
@@ -3221,7 +3221,7 @@ function intakeKit(r, p, dir) {
       const nx = ax / h, nz = az / h, tx = q * nz, tz = -q * nx, jn = Math.min(12, Math.max(0, 170 * pn * IN - 1.4 * (vf * nx + vs * nz))) * DT, jt = clamp(m * (K.vg * d - (vf * tx + vs * tz)) * 0.6, -1.4 * jn, 1.4 * jn);
       jf += jn * nx + jt * tx; jz += jn * nz + jt * tz; toca = true;
     }
-    if (toca) { e.body.applyImpulse({ x: jf * c + jz * s, y: jy, z: -jf * s + jz * c }, true); r.rollerLoad = 1; }
+    if (toca) { e.body.applyImpulse({ x: jf * c + jz * s, y: jy, z: -jf * s + jz * c }, true); if (d) r.rollerLoad = 1; }
     if (!net.guest && d > 0 && cabe && lx < 6.35 && Math.abs(lz) < 5 && y < e.r + 1.6) tomaPelota(r, e, [lx, y, lz]);   // ya pasó el rodillo: sube por el rodillo libre
   }
 }
@@ -3477,11 +3477,11 @@ function intakeRev(r, p, dir) {
     const t = e.body.translation(), dx = t.x / IN - p.x, dz = t.z / IN - p.z; if (Math.abs(dx) > 14 || Math.abs(dz) > 14) continue;
     const lx = dx * c - dz * s, lz = dx * s + dz * c, y = t.y / IN, oz = lz - LIN / 25.4; if (lx < 3 || lx > 12 || Math.abs(oz) > K.w + e.r * 0.4 || y > 6) continue;
     const gx = lx - K.x, gy = y - K.y, gap = Math.hypot(gx, gy), pen = K.r + e.r - gap; if (pen <= 0 || gap < 0.1) continue;
-    const full = r.held.length >= CAP, bad = illegalFor(r, e, { x: t.x / IN, y, z: t.z / IN }), cabe = e.type === 'pollen', d = full || bad ? -1 : dir;
+    const full = r.held.length >= CAP, bad = illegalFor(r, e, { x: t.x / IN, y, z: t.z / IN }), cabe = e.type === 'pollen', d = !dir ? 0 : full || bad ? -1 : dir;
     const bv = e.body.linvel(), rx = bv.x - lv.x - av * dz * IN, rz = bv.z - lv.z + av * dx * IN, vf = rx * c - rz * s, vs = rx * s + rz * c, vy = bv.y, m = MASS[e.type], nx = gx / gap, ny = gy / gap, tx = ny, ty = -nx;
     const jn = Math.min(2.2, Math.max(0, 26 * pen * IN - 0.35 * (vf * nx + vy * ny))) * DT, jt = clamp(m * ((cabe ? K.v * d : d < 0 ? -K.v : 0) - (vf * tx + vy * ty)) * 0.5, -1.4 * jn, 1.4 * jn);   // goma blanda: empuja poco y arrastra
     const jf = jn * nx + jt * tx, jy = jn * ny + jt * ty, jz = clamp(-m * vs * 0.1, -0.6 * jn, 0.6 * jn);
-    e.body.applyImpulse({ x: jf * c + jz * s, y: jy, z: -jf * s + jz * c }, true); r.rollerLoad = 1;
+    e.body.applyImpulse({ x: jf * c + jz * s, y: jy, z: -jf * s + jz * c }, true); if (d) r.rollerLoad = 1;
     if (net.guest || d <= 0 || !cabe || lx > 8.75 || Math.abs(oz) > 1.85) { if (d <= 0) e.alz = 0; continue; }
     if (!(st.clock - (e.alzT ?? -9) < 0.1)) e.alz = 0; e.alzT = st.clock; e.alz = (e.alz || 0) + DT;   // la aleta tarda un cuarto de vuelta en subirla
     if (e.alz > 0.12) { e.alz = 0; tomaPelota(r, e, [lx, y, lz]); }
@@ -3507,7 +3507,7 @@ function pinzaRev(r) {
 function makeRobotBody(r) {
   if (r.body) world.removeRigidBody(r.body);
   const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().enabledTranslations(true, false, true).enabledRotations(false, true, false)
-    .setDominanceGroup(5).setTranslation(0, -20, 0).setCanSleep(false));
+    .setTranslation(0, -20, 0).setCanSleep(false).setAdditionalSolverIterations(8));
   const H = r.design.half, MB = mouthBack(r.design);
   world.createCollider(RAPIER.ColliderDesc.cuboid(H * IN, 5.75 * IN, H * IN).setTranslation(0, (6.25 - ROBOT_Y) * IN, 0)   // de 0.5 a 12 in del piso
     .setMass(r.design.mass).setFriction(0).setFrictionCombineRule(RAPIER.CoefficientCombineRule.Min).setRestitution(0)
@@ -3519,6 +3519,8 @@ function makeRobotBody(r) {
   if (r.design.kit) { cuerpoKit(r, body, part, box); r.body = body; return; }
   box(-H, MB, 0.4, 12.4, -H, H);            // chasis detrás de la boca
   box(MB, H - 1.5, 7.2, 12.4, -H, H);       // tapa sobre la boca
+  world.createCollider(RAPIER.ColliderDesc.capsule(3 * IN, 3.5 * IN).setTranslation(-1 * IN, 11 * IN, 0).setDensity(0).setFriction(0.15).setFrictionCombineRule(RAPIER.CoefficientCombineRule.Min)
+    .setRestitution(0.2).setCollisionGroups(grp(GR.TORRE, GR.BALL)), body);
   const inner = mouthHalf(r.design), outer = Math.min(H - 0.05, r.design.intakeW / 2 + 0.8);
   for (const s of [-1, 1]) {                                 // costados con embudo hacia la boca
     const pts = [];
@@ -3626,12 +3628,14 @@ function makeEl(type, x, y, z, physics = true) {
   if (physics) addBody(e, x, y, z);
   return e;
 }
+const BALL_GR = grp(GR.BALL, GR.FIELD | GR.HIVE | GR.BALL | GR.ROBOT | GR.FLOOR);
 function addBody(e, x, y, z, v = [0, 0, 0], w = null) {
   e.body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(x * IN, y * IN, z * IN)
     .setLinvel(v[0] * IN, v[1] * IN, v[2] * IN).setCcdEnabled(true).setLinearDamping(0).setAngularDamping(0.25));
   if (w) e.body.setAngvel(w, true);
   world.createCollider(RAPIER.ColliderDesc.ball(e.r * IN).setMass(MASS[e.type]).setRestitution(0.35).setFriction(0.6)
-    .setCollisionGroups(grp(GR.BALL, GR.FIELD | GR.HIVE | GR.BALL | GR.ROBOT | GR.FLOOR)), e.body);
+    .setCollisionGroups(BALL_GR | (v[1] > 40 && y > 5 ? 0 : GR.TORRE)), e.body);
+  e.sale = v[1] > 40 && y > 5 ? 0.25 : 0;
   e.state = 'field'; e.vis = null; e.from = null; e.freshH = net.step;
 }
 function removeBody(e) { if (e.body) { world.removeRigidBody(e.body); e.body = null; } }
@@ -4488,7 +4492,7 @@ function intakeStep(r, p, dir) {                            // dir: 1 recoge, -1
     const lx = dx * c - dz * s, lz = dx * s + dz * c;
     if (Math.abs(lz) > W + e.r * 0.6 || lx < MB || lx > RX + reach) continue;
     const full = r.held.length >= CAP, bad = illegalFor(r, e, q);
-    const d = full || bad ? -1 : dir;
+    const d = !dir ? 0 : full || bad ? -1 : dir;
     // velocidad de la pelota respecto al robot
     const bv = e.body.linvel();
     const rx = bv.x - lv.x - av * dz * IN, rz = bv.z - lv.z + av * dx * IN;
@@ -4498,13 +4502,13 @@ function intakeStep(r, p, dir) {                            // dir: 1 recoge, -1
     if (pen > 0 && gap > 0.1) {
       const nx = gx / gap, ny = gy / gap, tx = ny, ty = -nx;                  // tangente: por abajo, hacia adentro
       const jn = Math.max(0, ROLL_K * pen * IN - ROLL_C * (vf * nx + vy * ny)) * DT;
-      const surf = rollerSpeed(r) * (d > 0 ? 1 : -0.35);
+      const surf = rollerSpeed(r) * (d > 0 ? 1 : d < 0 ? -0.35 : 0);
       const jt = clamp(m * (surf - (vf * tx + vy * ty)) * 0.6, -ROLL_MU * jn, ROLL_MU * jn);
       const side = Math.abs(lz) > inner - e.r - 0.3 && d > 0 ? -Math.sign(lz) * 0.9 : 0;
       const jz = side ? clamp(m * (side - vs) * 0.5, -0.8 * jn, 0.8 * jn) : 0;
       const jf = jn * nx + jt * tx, jy = jn * ny + jt * ty;
       e.body.applyImpulse({ x: jf * c + jz * s, y: jy, z: -jf * s + jz * c }, true);
-      r.rollerLoad = 1;
+      if (d) r.rollerLoad = 1;
     }
     if (net.guest) continue;                                  // quién la tomó lo decide el anfitrión
     // ya pasó el rodillo y está dentro de la boca: la toma la banda y sube al cargador
@@ -4976,6 +4980,7 @@ function ballForces() {
   const w = [0, 0, 0], v = [0, 0, 0], a = [0, 0, 0];
   for (const e of els) {
     const b = e.body; if (!b) continue;
+    if (e.sale > 0 && (e.sale -= DT) <= 0) b.collider(0).setCollisionGroups(BALL_GR | GR.TORRE);   // ya salió del lanzador
     const t = b.translation(), lv = b.linvel();
     const onFloor = t.y < (e.r + 0.4) * IN && Math.abs(lv.y) < 0.3;
     b.resetForces(true);
@@ -5042,7 +5047,7 @@ function simStep(inp) {
     applyDrive(r, cmd, p);
     r.launchCd -= DT; r.actionCd -= DT;
     flywheelStep(r, DT, powered && (cmd.spin && !(r.design.kit && r.human && !st.play) || cmd.launch) && r.held.length > 0);
-    if (!powered) { r.intakeOn = false; r.rollDir = 0; continue; }
+    if (!powered) { r.intakeOn = false; r.rollDir = 0; intakeStep(r, p, 0); continue; }
     magazineStep(r, DT);
     if (r.design.kit) { molinoKit(r, cmd, opt); if (r.design.kit.rev) pinzaRev(r); }
     else if (cmd.launch && r.launchCd <= 0 && r.held.length) {
@@ -5061,7 +5066,7 @@ function simStep(inp) {
     // lleno: el rodillo gira despacio al revés para no pasarse de 4 (G407)
     r.intakeOn = !!cmd.intake;
     r.rollDir = cmd.outtake ? -0.6 : !cmd.intake ? 0 : r.held.length >= CAP ? -0.35 : 1;
-    if (r.rollDir) intakeStep(r, p, r.rollDir);
+    intakeStep(r, p, r.rollDir || 0);
     if (r.human && r.held.length >= CAP && st.clock > (st.fullWarn[r.id] || 0)) {
       const c = Math.cos(p.yaw), s2 = Math.sin(p.yaw);
       const touching = els.some(e => { if (!e.body) return false; const q = posOf(e); const dx = q.x - p.x, dz = q.z - p.z, lx = dx * c - dz * s2, lz = dx * s2 + dz * c;
@@ -6204,7 +6209,7 @@ function guestStep(inp) {
       r.intakeOn = !!cmd.intake; r.rollDir = !powered ? 0 : cmd.outtake ? -0.6 : !cmd.intake ? 0 : r.held.length >= CAP ? -0.35 : 1;
     }
     applyDrive(r, cmd, p); magazineStep(r, DT);
-    if (r.rollDir) intakeStep(r, p, r.rollDir);
+    intakeStep(r, p, r.rollDir || 0);
   }
   hiveDampers(); ballForces(); world.step();
   for (const r of active()) keepFlat(r);
