@@ -408,6 +408,21 @@ body.net .tabs.nav [data-tab=match] { display: none; }
 .dcard:is(:is(:focus-visible, .foco), .foco)::after { opacity: 1; } .dcard:is(:is(:focus-visible, .foco), .foco):not(.on) { background: #3d5f58; } .dcard:is(:is(:focus-visible, .foco), .foco) .shot canvas { transform: scale(1.1); } .dcard:is(:is(:focus-visible, .foco), .foco):not(.on) small { color: var(--ink); }
 .mando .designs:has(.foco) .dcard:not(.foco) { opacity: .62; }
 .big:is(:is(:focus-visible, .foco), .foco) { background: #fff; color: var(--pollen-ink); }
+/* en pausa hay dos botones más: en una laptop no cabían y el último salía cortado */
+@media (max-height: 840px) and (min-width: 901px) { body:not(.tel) .lado:has(#resumeBtn:not([style*="none"])) { padding-top: 20px; padding-bottom: 12px; } body:not(.tel) .lado:has(#resumeBtn:not([style*="none"])) .cta button { font-size: 26px; padding-block: 5px; } body:not(.tel) .lado:has(#resumeBtn:not([style*="none"])) #resumeBtn { font-size: 32px; padding-block: 8px; } body:not(.tel) .lado:has(#resumeBtn:not([style*="none"])) .tabs.nav button { font-size: 19px; padding-block: 3px; } body:not(.tel) .lado:has(#resumeBtn:not([style*="none"])) #title { font-size: 38px; margin-top: 10px; } }
+/* ---- Programar en Java (16 dic) ---- */
+#prog { position: fixed; inset: 0 0 0 auto; width: min(620px, 100vw); z-index: 60; display: flex; flex-direction: column; gap: 10px; padding: 14px 18px 18px; background: var(--panel); backdrop-filter: blur(22px); border-left: 1px solid var(--line); color: var(--ink); }
+#prog[hidden], #progTab[hidden] { display: none; }
+#prog header { display: flex; align-items: center; gap: 8px; } #prog h2 { margin: 0 auto 0 0; font-size: 20px; }
+#prog button, #prog select { font: inherit; font-size: 14px; color: var(--ink); background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 7px 12px; cursor: pointer; }
+#prog button:disabled { opacity: .45; cursor: default; } #prog button:is(:focus-visible, .foco), #prog select:is(:focus-visible, .foco), #progCode:is(:focus-visible, .foco) { outline: 2px solid var(--pollen, #f5c542); outline-offset: 1px; }
+.progFiles, .progRun { display: flex; gap: 8px; flex-wrap: wrap; } .progFiles select { flex: 1; min-width: 160px; } .progRun select { flex: 1; min-width: 180px; }
+#progBuild { background: var(--pollen, #f5c542) !important; color: #1a1300 !important; font-weight: 700; }
+#progCode { flex: 1 1 50%; min-height: 200px; resize: none; font: 13px/1.5 ui-monospace, Consolas, monospace; tab-size: 4; color: #e8f1ea; background: var(--hueco); border: 1px solid var(--line); border-radius: 4px; padding: 10px; white-space: pre; overflow: auto; }
+.progNota { margin: 0; font-size: 12.5px; color: var(--mute); }
+#progOut { flex: 0 1 30%; min-height: 90px; margin: 0; overflow: auto; font: 12.5px/1.45 ui-monospace, Consolas, monospace; color: var(--ink2); background: var(--hueco); border-radius: 4px; padding: 8px 10px; white-space: pre-wrap; }
+#progTab { position: fixed; right: 0; top: 40%; z-index: 59; writing-mode: vertical-rl; padding: 14px 8px; font: inherit; font-weight: 700; color: #1a1300; background: var(--pollen, #f5c542); border: 0; border-radius: 6px 0 0 6px; cursor: pointer; }
+#prog #progCode { background: #04100e !important; color: #e8f1ea !important; } #progBuild { flex: 0 0 auto; padding: 7px 22px !important; }
 #sinGpu { display: none; margin: 18px 0 0; padding: 10px 12px; font-size: 13.5px; line-height: 1.45; color: var(--ink); background: rgba(0,0,0,.55); } body.sintarjeta #overlay[data-v=home] #sinGpu { display: block; }
 /* =====================================================================
    Teléfonos y tabletas: dos pulgares, en horizontal. Lo que se toca va abajo a los lados; arriba, solo lo que se lee
@@ -701,7 +716,7 @@ body.gmin *, body.gmin *::before, body.gmin *::after { backdrop-filter: none !im
             <div class="field"><label for="rules">Faltas</label><select id="rules"><option value="practice">Práctica: bloquea lo ilegal</option><option value="comp">Competencia: cobra faltas</option></select></div>
             <div class="field"><label for="startPos">Empiezas en</label><select id="startPos"><option value="center">Pared roja, centro</option><option value="audience">Pared roja, lado público</option><option value="back">Pared trasera</option></select></div>
             <div class="field"><label for="hiveCom">Peso para voltear la colmena</label><input type="range" id="hiveCom" min="15" max="45" step="1"><output id="hiveComOut"></output></div>
-            <p class="note">Centro de masa en mm sobre el eje. Con 28, la voltean 3 NECTAR + 3 POLLEN, como en la cancha real.</p>
+            <p class="note">Centro de masa en mm sobre el eje. Con 33, la voltean 8 POLLEN, o 3 NECTAR y 3 POLLEN, como una cancha bien calibrada. Más alto, cuesta más.</p>
           </div>
           <div class="group">
             <h3>AUTO grabado</h3>
@@ -1373,7 +1388,10 @@ const SFX = {
   start: () => { tone(440, 0.9, 'sawtooth', 0.12); tone(660, 0.9, 'sawtooth', 0.08); },
   end: () => { tone(220, 1.4, 'square', 0.12); tone(233, 1.4, 'square', 0.08); },
   endgame: () => { tone(880, 0.25, 'triangle', 0.15); tone(880, 0.25, 'triangle', 0.15, 0, 0.35); tone(1175, 0.4, 'triangle', 0.15, 0, 0.7); },
-  trans: () => tone(523, 0.5, 'triangle', 0.12),
+  trans: () => { for (const k of [0, 0.42, 0.84]) { tone(220, 0.3, 'square', 0.1, 0, k); tone(233, 0.3, 'square', 0.07, 0, k); } },      // fin del AUTO: 3 zumbidos
+  cuenta: () => tone(880, 0.12, 'triangle', 0.14),                                                                                      // 3, 2, 1
+  campanas: () => { for (const k of [0, 0.38, 0.76]) { tone(1047, 0.9, 'sine', 0.16, 0, k); tone(2637, 0.5, 'sine', 0.05, 0, k); } },     // empieza el TELEOP: 3 campanas
+  tren: () => { for (const [k, d] of [[0, 0.35], [0.45, 0.9]]) for (const f of [311, 370, 466]) tone(f, d, 'sawtooth', 0.05, 0, k); },    // quedan 20 s: silbato de tren
   launch: () => { noise(0.12, 0.25, 1400); tone(300, 0.12, 'sine', 0.1, 250); },
   intake: () => tone(900, 0.05, 'square', 0.05),
   drop: () => tone(600, 0.08, 'triangle', 0.08, -200),
@@ -3984,12 +4002,12 @@ function resetMatch(phase) {                                 // 'free': juego li
 // Entradas: teclado, control y pantalla táctil (todo se puede reasignar)
 // =====================================================================
 const ACTIONS = [   // [id, nombre, teclas por defecto (2), botón del control, grupo]
-  ['fwd', 'Adelante', ['KeyW', 'ArrowUp'], null, 'Moverse'],
-  ['back', 'Atrás', ['KeyS', 'ArrowDown'], null, 'Moverse'],
-  ['left', 'Izquierda', ['KeyA', null], null, 'Moverse'],
-  ['right', 'Derecha', ['KeyD', null], null, 'Moverse'],
-  ['turnL', 'Girar a la izquierda', ['ArrowLeft', null], null, 'Moverse'],
-  ['turnR', 'Girar a la derecha', ['ArrowRight', null], null, 'Moverse'],
+  ['fwd', 'Adelante', ['KeyW', null], null, 'Moverse'],
+  ['back', 'Atrás', ['KeyS', null], null, 'Moverse'],
+  ['left', 'Strafe a la izquierda', ['KeyA', null], null, 'Moverse'],
+  ['right', 'Strafe a la derecha', ['KeyD', null], null, 'Moverse'],
+  ['turnL', 'Girar a la izquierda', ['ArrowLeft', 'KeyJ'], null, 'Moverse'],
+  ['turnR', 'Girar a la derecha', ['ArrowRight', 'KeyL'], null, 'Moverse'],
   ['slow', 'Ir lento', ['ShiftLeft', 'ShiftRight'], 4, 'Moverse'],     // no Ctrl: Ctrl+W cierra la pestaña
   ['launch', 'Lanzar', ['Space', null], 5, 'Pelotas'],
   ['align', 'Apuntar el robot a la colmena', ['KeyC', null], 10, 'Pelotas'],
@@ -4025,6 +4043,12 @@ const RIGHT_HALF = { ...Object.fromEntries(ACTIONS.map(a => [a[0], [null, null]]
   // si una acción nueva trae una tecla que el jugador ya usa para otra cosa, se queda sin tecla
   if (s.kb && !s.kb.timer && ACTIONS.some(([a]) => a !== 'timer' && cfg.binds.kb[a].includes('KeyT'))) cfg.binds.kb.timer = [null, null];
   if (s.pad && !('timer' in s.pad) && ACTIONS.some(([a]) => a !== 'timer' && cfg.binds.pad[a] === 11)) cfg.binds.pad.timer = null;
+  if (!cfg.teclas2) {                                         // quien ya tenía guardadas las teclas de fábrica anteriores pasa a las nuevas, una sola vez
+    const K = cfg.binds.kb, usada = c => Object.values(K).some(v => v.includes(c));
+    for (const [a, b, c] of [['fwd', 'KeyW', 'ArrowUp'], ['back', 'KeyS', 'ArrowDown']]) if (K[a][0] === b && K[a][1] === c) K[a] = [b, null];
+    for (const [a, b, c] of [['turnL', 'ArrowLeft', 'KeyJ'], ['turnR', 'ArrowRight', 'KeyL']]) if (K[a][0] === b && !K[a][1] && !usada(c)) K[a] = [b, c];
+    cfg.teclas2 = true;
+  }
   if (!cfg.keyNames || typeof cfg.keyNames !== 'object') cfg.keyNames = {};
 }
 const KEY_NAMES = { Space: 'Espacio', Comma: ',', Period: '.', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ShiftLeft: 'Shift izq', ShiftRight: 'Shift der', ControlLeft: 'Ctrl izq', ControlRight: 'Ctrl der',
@@ -4856,7 +4880,7 @@ function shootSpot(r) {
 function parkSpot(r) {
   const L = LZ[r.team], s = SIDE[r.team];
   const zc = (L.z0 + L.z1) / 2 + (r.slot === 0 ? -10 : 10) * (r.team === 'red' ? 1 : -1);
-  return { x: s * (WALL - HALF - 3.5), z: zc };
+  return { x: s * (WALL - HALF - (st.phase === 'auto' ? 5.5 : 3.5)), z: zc };   // en el AUTO, sin tocar la pared para no perder el LEAVE
 }
 // lugar para soltar en la flor: el punto de suelta del brazo queda sobre el tubo
 function flowerSpot(f, r) {
@@ -5079,7 +5103,7 @@ function aiControl(r, p) {
       const dO = Math.hypot(opp.q.x - p.x, opp.q.z - p.z);
       if (dO < r.design.half + opp.o.design.half + 3) { ai.contactT = (ai.contactT || 0) + DT; } else ai.contactT = Math.max(0, (ai.contactT || 0) - DT);
       const limit = Math.random() < ai.level.sloppy * 0.02 ? 4.5 : 2.2;   // a veces un equipo se pasa del conteo
-      if (ai.contactT > (ai.pinLimit || (ai.pinLimit = Math.random() < ai.level.sloppy ? 4.2 : 2.2))) { ai.retreat = 1.6; ai.contactT = 0; ai.pinLimit = 0; ai.think = 0; }
+      if (ai.contactT > (ai.pinLimit || (ai.pinLimit = Math.random() < ai.level.sloppy ? 4.2 : 2.2))) { ai.retreat = Object.values(st.pins).some(q => q.by === r && q.t > 0.5) ? 4 : 1.6; ai.contactT = 0; ai.pinLimit = 0; ai.think = 0; }
       void limit;
     }
     const tf = freePoint(tx, tz);
@@ -5127,7 +5151,14 @@ function setOrder(k) {
 // Paso de simulación (120 Hz)
 // =====================================================================
 const DT = 1 / 120;
-function touchingWall(p, half) { return Math.abs(p.x) >= WALL - half - 1.5 || Math.abs(p.z) >= WALL - half - 1.5; }
+function medioLado(p, half) { return half * (Math.abs(Math.cos(p.yaw)) + Math.abs(Math.sin(p.yaw))); }      // lo que ocupa el cuadro girado a cada lado
+function touchingWall(p, half) { const m = medioLado(p, half); return Math.abs(p.x) >= WALL - m - 0.75 || Math.abs(p.z) >= WALL - m - 0.75; }
+function enZona(p, half, Z) {                               // ¿alguna parte del robot está dentro? (ejes separadores)
+  const m = medioLado(p, half); if (p.x + m <= Z.x0 || p.x - m >= Z.x1 || p.z + m <= Z.z0 || p.z - m >= Z.z1) return false;
+  const c = Math.cos(p.yaw), s = Math.sin(p.yaw), dx = (Z.x0 + Z.x1) / 2 - p.x, dz = (Z.z0 + Z.z1) / 2 - p.z, hx = (Z.x1 - Z.x0) / 2, hz = (Z.z1 - Z.z0) / 2;
+  const R = half + hx * Math.abs(c) + hz * Math.abs(s), Q = half + hx * Math.abs(s) + hz * Math.abs(c);
+  return Math.abs(dx * c - dz * s) < R && Math.abs(dx * s + dz * c) < Q;
+}
 const NO_INPUT = { x: 0, y: 0, turn: 0, keyX: 0 };
 const optOf = r => r.np && !r.np.local ? r.np.inp || cfg : cfg;   // ayudas y modo de manejo de quien maneja ese robot
 function fieldFrame() {                                      // hacia dónde es "adelante" según la cámara
@@ -5157,7 +5188,7 @@ function humanCmd(r, p, inp) {
   if (drive === 'tank' || r.design.drive === 'tank') {
     const fwd = inp.y;
     mx = Math.cos(p.yaw) * fwd; mz = -Math.sin(p.yaw) * fwd;
-    const turn = inp.turn || (drive === 'tank' ? 0 : inp.keyX || 0);   // con teclado, A y D giran el tanque; la palanca izquierda nunca gira
+    const turn = inp.turn;                                    // solo giran las flechas (o J y L) y la palanca derecha
     return { vx: mx * rb.speed * mult, vz: mz * rb.speed * mult, w: aimW !== null && Math.abs(turn) < 0.05 ? aimW : -turn * wMax * mult, ...acts, handTurn: Math.abs(turn) > 0.05 };
   }
   let fx, fz;
@@ -5245,21 +5276,28 @@ function physicsStep(inp) {
   net.sim = true; try { simStep(inp); } finally { net.sim = false; net.who = null; }
   if (RUNNING.includes(st.phase)) hostAfterStep();
 }
+const seAcabo = () => st.phase === 'teleop' && !st.free && st.t >= TELE_T;
+function algoSeMueve() {
+  if (Object.values(hives).some(h => h.tipping || Math.abs(h.body.angvel().x) > 0.05)) return true;
+  return els.some(e => { if (!e.body) return false; const v = e.body.linvel(); return Math.hypot(v.x, v.y, v.z) > 3 * IN; });
+}
 function simStep(inp) {
   const ph = st.phase;
   st.t += DT; st.clock += DT;
   if (ph === 'auto' && st.t >= AUTO_T) {
-    for (const r of active()) { const p = poseOf(r); r.leave = !touchingWall(p, r.design.half); r.autoPark = circleRect(p.x, p.z, r.design.half, LZ[r.team]); }
+    for (const r of active()) { const p = poseOf(r); r.leave = !touchingWall(p, r.design.half); r.autoPark = enZona(p, r.design.half, LZ[r.team]); }
     st.phase = 'trans'; st.t = 0; st.play = null; SFX.trans();
     for (const r of robots) if (r.np) r.human = true;
     if (cupM && !cupM.ai) me.human = true;
     if (coop()) robots[1].human = true;                        // termina el AUTO: J2 toma el mando
-  } else if (ph === 'trans' && st.t >= TRANS_T) { st.phase = 'teleop'; st.t = 0; SFX.start(); }
-  else if (ph === 'teleop' && !st.free && st.t >= TELE_T) {
-    for (const r of active()) { const p = poseOf(r); r.telePark = circleRect(p.x, p.z, r.design.half, LZ[r.team]); }
-    st.phase = 'end'; SFX.end(); showEnd(); if (net.host) netEnd(); return;
+  } else if (ph === 'trans' && st.t >= TRANS_T) { st.phase = 'teleop'; st.t = 0; SFX.campanas(); }
+  else if (ph === 'trans' && TRANS_T - st.t <= 3 && Math.ceil(TRANS_T - st.t) !== st.cuenta) { st.cuenta = Math.ceil(TRANS_T - st.t); SFX.cuenta(); }
+  else if (seAcabo() && !st.sonoFin) { st.sonoFin = true; SFX.end(); for (const r of active()) { const p = poseOf(r); r.telePark = enZona(p, r.design.half, LZ[r.team]); } }
+  else if (seAcabo() && st.t > TELE_T + 0.6 && (st.t > TELE_T + 8 || !algoSeMueve())) {
+    st.phase = 'end'; showEnd(); if (net.host) netEnd(); return;
   } else if (ph === 'record' && st.t >= AUTO_T) { finishRecording(); return; }
   if (st.timer) { st.timer.left -= DT; if (st.timer.left <= 0) endAutoTimer(); }
+  if (teleLeft() <= 20 && !st.ultimos20) { st.ultimos20 = true; SFX.tren(); }
   if (endgame() && !st.endgameDone) {
     st.endgameDone = true;
     toast('¡60 s! Entra todo el NECTAR'); SFX.endgame();
@@ -5270,7 +5308,7 @@ function simStep(inp) {
   }
   st.pending = st.pending.filter(pq => { if (st.t >= pq.t && st.phase === 'teleop' || (st.t >= pq.t && st.phase === 'auto')) { pq.fn(); return false; } return true; });
 
-  const powered = ['auto', 'teleop', 'record'].includes(st.phase);
+  const powered = ['auto', 'teleop', 'record'].includes(st.phase) && !seAcabo();
   for (const r of active()) {
     const p = poseOf(r), opt = optOf(r);
     let cmd = { vx: 0, vz: 0, w: 0 };
@@ -5373,17 +5411,20 @@ function robotContacts() {
       const pinner = a.cmdSpeed > 10 && pushA > -1 && b.cmdSpeed > 15 && speedOf(b) < 4 ? a
                    : b.cmdSpeed > 10 && pushB > -1 && a.cmdSpeed > 15 && speedOf(a) < 4 ? b : null;
       if (pinner) {
-        if (!pin || pin.by !== pinner) pin = st.pins[key] = { by: pinner, t: 0, n: 0 };
-        pin.t += DT;
+        if (!pin || pin.by !== pinner) pin = st.pins[key] = { by: pinner, t: 0, n: 0, libre: 0, de: [pa.x, pa.z, pb.x, pb.z] };
+        if (!pinLejos(pin, pa, pb, d - size)) pin.t += DT;
         if (pin.t >= 3 * (pin.n + 1)) {
           pin.n++;
           if (competition()) foul(pinner.team, 'major', 'G421', `PIN de ${pinner.label} de más de ${3 * pin.n} s`);
           else toast(`G421: PIN de ${pinner.label} (más de 3 s)`);
         }
       }
-    } else if (pin && d > size + 6) delete st.pins[key];
+    }
+    if (pin) { pin.libre = pinLejos(pin, pa, pb, d - size) ? pin.libre + DT : 0; if (pin.libre > 3) delete st.pins[key]; }
   }
 }
+// G421: pausa el conteo a 2 ft (24 in) uno del otro, o si alguno ya se movió 2 ft de donde empezó el PIN
+function pinLejos(pin, pa, pb, sep) { const o = pin.de; return sep >= 24 || Math.hypot(pa.x - o[0], pa.z - o[1]) >= 24 || Math.hypot(pb.x - o[2], pb.z - o[3]) >= 24; }
 
 // =====================================================================
 // AUTO: grabar y repetir (tu robot)
@@ -5549,6 +5590,13 @@ function marcador(red, blue, left) {
     poner('mPun' + L, `<small>${elim && cupM[eq] ? 'Alliance ' + cupM[eq] : b ? 'Blue' : 'Red'}</small><b>${s.total || 0}</b>`);
   }
 }
+function comoSeManeja() {
+  if (st.players !== 'one' || touchActive()) return '';
+  if (conMando) return ` · Palanca izquierda: mover · Derecha: girar · ${padName(cfg.binds.pad.launch)}: lanzar`;
+  const k = a => keyName(cfg.binds.kb[a].find(Boolean)), v = (me.design.drive === 'tank' ? ['fwd', 'back'] : ['fwd', 'left', 'back', 'right']).map(k), g = ['turnL', 'turnR'].map(k), l = k('launch');
+  const h = ['turnL', 'turnR'].map(a => keyName(cfg.binds.kb[a][0] && cfg.binds.kb[a][1])); if (h.every(Boolean)) g.push('o', ...h);
+  return v.every(Boolean) && g.every(Boolean) && l ? ` · ${v.join(' ')}: mover · ${g.join(' ')}: girar · ${l}: lanzar` : '';
+}
 function updateHud(dt) {
   const live = st && st.phase !== 'idle' && st.phase !== 'end';
   hud.style.display = live ? 'flex' : 'none';
@@ -5567,14 +5615,15 @@ function updateHud(dt) {
   if (tb.textContent !== tt) { tb.textContent = tt; tb.classList.toggle('on', !!st.timer); tb.setAttribute('aria-pressed', !!st.timer); }
   let sub = '';
   if (cupM && st.phase === 'auto' && !st.play) sub = `${cupM.title} · tu robot corre su programa`;
-  else if (st.phase === 'auto' && !st.play && !cfg.manualAuto) sub = 'Sin AUTO grabado: tu robot espera al TELEOP';
+  else if (st.phase === 'auto' && !st.play && !cfg.manualAuto) sub = 'Manejas en el TELEOP' + comoSeManeja();
   else if (st.phase === 'auto' && st.play) sub = 'Tu robot repite el AUTO grabado';
-  else if (st.phase === 'trans') sub = 'Prepárate: el TELEOP empieza pronto';
+  else if (st.phase === 'trans') sub = 'Prepárate' + (cfg.manualAuto && !net.on ? ': el TELEOP empieza pronto' : comoSeManeja() || ': el TELEOP empieza pronto');
   else if (st.phase === 'record') sub = 'Maneja tu ruta de AUTO. Enter para terminar';
   else if (!coop() && st.order !== 'auto' && mateOf()) sub = `${mateOf().label}: ${ORDERS.find(o => o[0] === st.order)[1].slice(4).toLowerCase()}`;
+  if (seAcabo()) sub = 'Tiempo. Se cuenta cuando todo se detiene';
   if (coop() && st.phase === 'auto' && !cfg.manualAuto) sub = st.play ? 'J1 repite el AUTO grabado; J2 corre el suyo solo' : 'J2 corre su AUTO solo; J1 espera al TELEOP (sin AUTO grabado)';
-  if (net.on) sub = net.guest && performance.now() - net.snapAt > 1500 ? 'Sin señal del anfitrión…' : st.phase === 'trans' ? sub : !net.mine ? 'Estás mirando el partido'
-    : st.phase === 'auto' && (net.guest ? st.netAuto : cfg.netAuto) !== 'hand' ? 'AUTO: los robots corren solos; manejas en el TELEOP' : net.guest && net.ping > 180 ? `Conexión lenta: ${net.ping} ms` : '';
+  if (net.on) sub = net.guest && performance.now() - net.snapAt > 1500 ? 'Sin señal del anfitrión…' : st.phase === 'trans' || seAcabo() ? sub : !net.mine ? 'Estás mirando el partido'
+    : st.phase === 'auto' && (net.guest ? st.netAuto : cfg.netAuto) !== 'hand' ? 'Los robots corren solos; manejas en el TELEOP' + comoSeManeja() : net.guest && net.ping > 180 ? `Conexión lenta: ${net.ping} ms` : '';
   const miss = st.players === 'one' ? -1 : missingPad();
   if (miss >= 0) sub = `Jugador ${miss + 1}: presiona un botón de tu control para entrar`;
   document.body.classList.toggle('needPad', miss >= 0);
@@ -6440,7 +6489,7 @@ function guestFrame(inp) {                                  // una vez por cuadr
 }
 function guestStep(inp) {
   st.t += DT; st.clock += DT; if (st.timer) st.timer.left = Math.max(0, st.timer.left - DT);
-  const powered = ['auto', 'teleop'].includes(st.phase);
+  const powered = ['auto', 'teleop'].includes(st.phase) && !seAcabo();
   for (const r of active()) {
     const p = poseOf(r), own = r === me && net.mine && r.human;
     let cmd = r.ncmd;
