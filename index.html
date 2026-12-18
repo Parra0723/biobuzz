@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <script>
+(function () {
+  if (window.__sinIdioma) return;
+  var aqui = document.documentElement.lang, m = /[?&]lang=(en|es)\b/.exec(location.search), q = m && m[1];
+  try { if (q) localStorage.setItem('electrohive.lang', q); else q = localStorage.getItem('electrohive.lang'); } catch (e) {}
+  if (q !== 'en' && q !== 'es') q = /^es/i.test(navigator.language || '') ? 'es' : 'en';
+  if (q !== aqui) location.replace((q === 'en' ? 'en.html' : 'index.html') + location.search + location.hash);
+  else if (m && history.replaceState) history.replaceState(null, '', location.pathname + location.hash);
+})();
 // Navegadores viejos: lo que les falta. Va antes que todo y en código sencillo, para que siempre corra
 (function () {
   var C = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype;
@@ -525,6 +533,9 @@ html.suelta { height: 100vh; } body.tel { position: fixed; inset: 0; overscroll-
 .tel { --bajo: calc((100vw - var(--sl) - var(--sr) - 178px) * .095 + 15px + var(--st)); } .tel #status, .tel.free #status { top: var(--bajo); } .tel #orders, .tel.free #orders { top: calc(var(--bajo) + 60px); } .tel #orders .ttl { display: none !important; } .tel #orders.ab { top: var(--bajo); } .tel #status2 { top: var(--bajo); right: calc(10px + var(--sr)); }
 .tel #toast { top: calc(var(--bajo) + 25px); left: calc(50% + 62px); } .tel.free #toast { top: calc(var(--bajo) + 46px) !important; } .tel #avisoU { top: calc(var(--bajo) + 30px); }
 @media (orientation: portrait) { .tel #hud { --mw: calc(100vw - 20px); } }
+#idioma { display: none; gap: 4px; margin: 14px 0 0; } [data-v=home] #idioma { display: flex; } body.net #idioma, .lado:has(#resumeBtn:not([style*="none"])) #idioma { display: none; }
+#idioma button { min-height: 0; flex: none; padding: 7px 12px; border-radius: 0; background: #ffffff14; color: var(--ink2); font: 600 14px/1.2 Saira, system-ui, sans-serif; } #idioma button.on { background: var(--pollen); color: var(--pollen-ink); } #idioma button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.tel #idioma { position: fixed; z-index: 6; margin: 0; top: calc(60px + var(--st)); right: calc(10px + var(--sr)); } .tel #idioma button { min-height: 40px; padding: 10px 14px; background: #0a1412d9; } .tel #idioma button.on { background: var(--pollen); }
 body:not(.gultra) #fxUltra { display: none; } #avisoU { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; background: #0b1412f2; color: var(--ink); font-size: 14.5px; } #avisoU[hidden] { display: none; } #avisoU button { padding: 8px 12px; background: #ffffff1f; color: var(--ink); border: 0; font: inherit; cursor: pointer; } #avisoU button:first-of-type { background: var(--pollen); color: var(--pollen-ink); }
 body.gmin *, body.gmin *::before, body.gmin *::after { backdrop-filter: none !important; }
 </style>
@@ -615,6 +626,7 @@ body.gmin *, body.gmin *::before, body.gmin *::after { backdrop-filter: none !im
     </nav>
     <p id="sinGpu">Este navegador no está usando la tarjeta gráfica, por eso va lento. En Chrome o Edge: Configuración, Sistema, activa la aceleración gráfica y reinicia el navegador.</p>
     <p id="pista"></p>
+    <div id="idioma" role="group" aria-label="Idioma"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="es" lang="es">Español</button></div>
   </div>
   <div class="ficha">
     <div><p id="fEq"></p><h2 id="fNom"></h2><p id="fNota"></p><button id="fCambiar">Cambiar robot</button></div>
@@ -6608,7 +6620,7 @@ function netToast(text, all) {
 
 // ---- sala de espera ----
 const netSay = t => { $('netMsg').textContent = t; };
-const netLink = () => `${location.href.split('#')[0]}#sala=${net.room}`;
+const netLink = () => `${location.href.split(/[?#]/)[0]}#sala=${net.room}`;
 function mySlot(slot) {
   if (net.host) { if (slot < 0 || !playerAt(slot)) net.players[0].slot = slot; lobbyChanged(); }
   else if (net.up) sendMsg(net.up, { t: 'set', slot });
@@ -6744,6 +6756,10 @@ if (tel) {
 }
 // si el teléfono le quita la memoria gráfica al juego, al volver se rehacen los reflejos
 canvas.addEventListener('webglcontextrestored', () => setTimeout(() => { hazReflejos(); applyGfx(); }, 0));
+for (const b of document.querySelectorAll('#idioma [data-lang]')) {
+  const ya = b.dataset.lang === document.documentElement.lang; b.classList.toggle('on', ya); b.setAttribute('aria-pressed', ya);
+  b.addEventListener('click', () => { if (ya) return; saveCfg(); store.setItem('electrohive.lang', b.dataset.lang); location.replace(`${b.dataset.lang === 'en' ? 'en.html' : 'index.html'}?lang=${b.dataset.lang}${location.hash}`); });
+}
 requestAnimationFrame(loop);
 window.__game = { pintaFoto: () => pinta(camera), ultra, get cup() { return cup; }, set cup(v) { cup = v; }, get cupM() { return cupM; }, set cupM(v) { cupM = v; }, CUP_GEN, BRACKET, VE_TEAMS, cupNew, cupSchedule, cupSim, cupRank, cupAdvance, cupOpen, cupRender, cupPlay, cupPick, cupAnswer, cupResult, poSettle, cupNextMatch,
                   heroe, ir, dibujo: { THREE, scene, camera, renderer, robotModel, AI_TEAM, MY_TEAM, styleFor }, hiveLoad, holdTorque, designFor, shopStats, statsFor, scout, buildMenu, net, netCreate, netJoin, netLeave, get me() { return me; }, play, baseShapes, get st() { return st; }, hives, els: () => els, tray, score, cfg, world, robots, keys, launch, setView, posOf, poseOf,

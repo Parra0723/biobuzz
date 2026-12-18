@@ -1,0 +1,19 @@
+{
+  "name": "ElectroHive",
+  "short_name": "ElectroHive",
+  "lang": "en",
+  "start_url": "./en.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#050c0b",
+  "theme_color": "#050c0b",
+  "icons": [
+    {
+      "src": "icono.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
